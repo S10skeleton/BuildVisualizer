@@ -90,7 +90,7 @@ language sql stable set search_path = '' as $$
   select case
     when r.id is null then jsonb_build_object('state', 'missing')
     when r.revoked_at is not null then jsonb_build_object('state', 'revoked')
-    when r.expires_at < now() and r.status = 'pending' then jsonb_build_object('state', 'expired')
+    when r.expires_at < now() then jsonb_build_object('state', 'expired')
     else jsonb_build_object('state', 'open', 'status', r.status, 'snapshot', r.snapshot,
                             'created_at', r.created_at, 'expires_at', r.expires_at,
                             'responded_at', r.responded_at, 'responder_name', r.responder_name)
@@ -139,6 +139,14 @@ begin
     if not found then raise exception 'link not found'; end if;
     if r.status <> 'pending' then raise exception 'this quote was already answered'; end if;
     raise exception 'this link is no longer active; please contact the shop';
+  end if;
+  -- An approval moves a build that is still being quoted to Approved, so the dashboard and the
+  -- builds list show it without anyone opening the build first.
+  if p_decision = 'approved' then
+    update public.bv_builds
+       set data = data || jsonb_build_object('status', 'approved', 'updatedAt', (extract(epoch from now()) * 1000)::bigint),
+           updated_at = now()
+     where id = r.build_id and coalesce(nullif(data->>'status', ''), 'quoting') = 'quoting';
   end if;
   return public.bv_share_view(r);
 end $$;
