@@ -6,6 +6,26 @@ Shows a customer what their vehicle will look like with a real parts list on it,
 4. **Render** in passes (stance → front end → sides & rear → top), pick the best version of each, approve,
 5. **Quote**: before/after, parts table, labor, total, fine print. Print or save as PDF.
 
+## Parts Picker (shop hardware)
+
+Techs log the hardware they used on an RO (butt connectors, Deutsch, wire…) and send it to the advisor.
+It used to be its own app (S10skeleton/PartsPicker); it now lives here under the same sign-in.
+
+- **Who sees what:** staff roles are `tech`, `advisor`, `admin`. A tech signs in and gets only the picker
+  (full screen, phone-sized). Advisors and admins get builds plus **Shop Parts** (send history; admins also edit
+  parts, sets, drawers, tech names and where lists are emailed). Techs can't open builds or spend render credit.
+- **Shared tablet:** sign it in as one tech account; "who's working?" lists the names under Shop Parts → Tech names.
+- **Data:** `bv_hw_*` tables and `bv_pick_lists` (`supabase/migrations/20261207002000_parts_picker.sql`), seeded from
+  `supabase/seed/parts.csv` + `kits.json` by `npm run data` (writes `supabase/seed/hardware.sql` and the offline copy
+  in `src/picker/data/catalog.json`). Part photos go in the public `bv-hw-images` bucket.
+- **Sending:** `netlify/functions/pick-send` saves the list through the database (which looks up every part itself),
+  then emails it with Resend when `RESEND_API_KEY` is set and Shop Parts → Email is filled in. Without those, lists
+  still land in Send history.
+- **Voice:** `netlify/functions/pick-voice` matches speech to the catalog with Claude when `ANTHROPIC_API_KEY` is set
+  (model `claude-opus-5-5`, override with `ANTHROPIC_MODEL`); otherwise the built-in offline matcher runs on the phone.
+- The aftermarket catalog for builds (`bv_parts`) is separate on purpose: different data (brands, prices, fitment, photos)
+  and it will be fed by vendor data later.
+
 ## How rendering works
 
 - The browser builds a prompt per pass (`shared/pipeline.js`) from the parts' specs and product photos.

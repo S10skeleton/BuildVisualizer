@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { Suspense, createContext, lazy, useContext, useEffect, useState } from 'react'
 import BuildsList from './screens/BuildsList'
 import BuildEditor from './screens/BuildEditor'
 import Catalog from './screens/Catalog'
@@ -7,10 +7,16 @@ import Staff from './screens/Staff'
 import { AuthGate } from './screens/Auth'
 import { cloud, supabase } from './lib/supabase'
 
+// The Parts Picker (tech app + shop hardware admin) loads only when opened.
+const PickerApp = lazy(() => import('./picker/PickerApp'))
+const ShopParts = lazy(() => import('./picker/admin/ShopParts'))
+
 const UserContext = createContext(null)
 // null in demo mode; otherwise { user_id, email, name, role }
 export const useUser = () => useContext(UserContext)
 export const canAdmin = (user) => !cloud || user?.role === 'admin'
+// Techs only get the Parts Picker; advisors and admins get builds too.
+export const canBuild = (user) => !cloud || user?.role === 'advisor' || user?.role === 'admin'
 
 function useHash() {
   const [hash, setHash] = useState(() => window.location.hash.slice(1) || '/')
@@ -29,15 +35,27 @@ function Main({ user }) {
   const parts = hash.split('/').filter(Boolean)
   const section = parts[0] || 'builds'
   const admin = canAdmin(user)
+  const signOut = cloud ? () => supabase.auth.signOut() : null
+
+  // Techs: the picker, full screen, nothing else.
+  if (!canBuild(user)) {
+    return (
+      <UserContext.Provider value={user}>
+        <Suspense fallback={null}><PickerApp user={user} onSignOut={signOut} /></Suspense>
+      </UserContext.Provider>
+    )
+  }
 
   let screen
-  if (section === 'build' && parts[1]) screen = <BuildEditor key={parts[1]} id={parts[1]} step={parts[2] || 'vehicle'} />
+  if (section === 'picker') screen = <Suspense fallback={null}><PickerApp user={user} inApp /></Suspense>
+  else if (section === 'shop-parts') screen = <Suspense fallback={null}><ShopParts page={parts[1]} admin={admin} /></Suspense>
+  else if (section === 'build' && parts[1]) screen = <BuildEditor key={parts[1]} id={parts[1]} step={parts[2] || 'vehicle'} />
   else if (section === 'catalog') screen = <Catalog />
   else if (section === 'settings') screen = <Settings />
   else if (section === 'staff' && cloud && admin) screen = <Staff />
   else screen = <BuildsList />
 
-  const tab = section === 'build' ? 'builds' : section
+  const tab = section === 'build' ? 'builds' : section === 'picker' ? 'shop-parts' : section
   return (
     <UserContext.Provider value={user}>
       <header className="topnav">
@@ -46,13 +64,14 @@ function Main({ user }) {
         <nav>
           <a href="#/" className={tab === 'builds' ? 'on' : ''}>Builds</a>
           <a href="#/catalog" className={tab === 'catalog' ? 'on' : ''}>Catalog</a>
+          <a href="#/shop-parts" className={tab === 'shop-parts' ? 'on' : ''}>Shop Parts</a>
           <a href="#/settings" className={tab === 'settings' ? 'on' : ''}>Settings</a>
           {cloud && admin && <a href="#/staff" className={tab === 'staff' ? 'on' : ''}>Staff</a>}
         </nav>
         {cloud && user && (
           <div className="row" style={{ gap: 8 }}>
             <span className="sub" title={user.email}>{user.name || user.email}{user.role === 'admin' ? ' · admin' : ''}</span>
-            <button type="button" className="btn small ghost" onClick={() => supabase.auth.signOut()}>Sign out</button>
+            <button type="button" className="btn small ghost" onClick={signOut}>Sign out</button>
           </div>
         )}
       </header>

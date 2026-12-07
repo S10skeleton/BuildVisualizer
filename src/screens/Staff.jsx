@@ -26,14 +26,14 @@ export default function Staff() {
     <main className="page">
       <div>
         <h1 className="h1">Staff</h1>
-        <div className="sub">Only people on this list can sign in and see builds. Admins can edit the catalog, settings and staff.</div>
+        <div className="sub">Only people on this list can sign in. Techs get the Parts Picker only. Advisors also get builds, quotes and send history. Admins can edit the catalogs, settings and staff.</div>
       </div>
       {err && <div className="error">{err}</div>}
       <form className="card row" onSubmit={add} style={{ alignItems: 'flex-end' }}>
         <div className="grow"><Field label="Invite by email"><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="advisor@shop.com" /></Field></div>
         <Field label="Role">
           <select className="input" value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="advisor">Advisor</option><option value="admin">Admin</option>
+            <option value="tech">Tech</option><option value="advisor">Advisor</option><option value="admin">Admin</option>
           </select>
         </Field>
         <button type="submit" className="btn primary">INVITE</button>
@@ -49,7 +49,7 @@ export default function Staff() {
               </div>
               <select className="input" style={{ width: 130 }} value={s.role} disabled={s.user_id === user?.user_id}
                 onChange={(e) => run(() => setStaff(s.user_id, { role: e.target.value }))}>
-                <option value="advisor">Advisor</option><option value="admin">Admin</option>
+                <option value="tech">Tech</option><option value="advisor">Advisor</option><option value="admin">Admin</option>
               </select>
               {s.user_id !== user?.user_id && (
                 <button type="button" className="btn small ghost danger" onClick={() => window.confirm(`Remove ${s.email}? They lose access right away.`) && run(() => removeStaff(s.user_id))}>Remove</button>

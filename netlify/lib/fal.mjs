@@ -17,13 +17,17 @@ export async function guard(req, env = process.env, cfg = { url: SUPABASE_URL, k
   if (cfg.url && cfg.key) {
     const auth = req.headers.get('authorization') || ''
     if (!/^Bearer [\w.-]+$/.test(auth)) return json(401, { code: 'signed_out', error: 'Sign in to render' })
-    const res = await fetchImpl(`${cfg.url}/rest/v1/rpc/bv_is_staff`, {
+    // Advisors and admins only (techs can't spend render credit). bv_can_build arrived with the
+    // Parts Picker migration; until it's applied, fall back to the plain staff check.
+    const ask = (fn) => fetchImpl(`${cfg.url}/rest/v1/rpc/${fn}`, {
       method: 'POST',
       headers: { apikey: cfg.key, Authorization: auth, 'Content-Type': 'application/json' },
       body: '{}',
     })
+    let res = await ask('bv_can_build')
+    if (res.status === 404) res = await ask('bv_is_staff')
     if (!res.ok) return json(401, { code: 'signed_out', error: 'Your sign-in expired. Sign in again.' })
-    if ((await res.json()) !== true) return json(403, { code: 'not_staff', error: 'This account is not on the staff list' })
+    if ((await res.json()) !== true) return json(403, { code: 'not_staff', error: 'This account can’t run renders (advisors and admins only)' })
     return null
   }
   if (!env.APP_PASSCODE) return json(503, { code: 'no_passcode', error: 'APP_PASSCODE is not set on the server, so renders are switched off' })

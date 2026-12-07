@@ -1,0 +1,918 @@
+{
+  "drawers": [
+    "Butt Connectors",
+    "Ring & Spade",
+    "Quick Disconnects",
+    "Battery Lugs",
+    "Deutsch",
+    "Weather Pack",
+    "Fuses",
+    "Heat Shrink Tube",
+    "Cable Ties",
+    "Wire",
+    "Loom & Tape",
+    "Clamps & Hardware",
+    "Shop Supplies"
+  ],
+  "parts": [
+    {
+      "part_number": "HSA-C",
+      "name": "Butt connector 22-18",
+      "description": "TERMINAL BUTT HEAT SHRINK 22-18 GAUGE",
+      "drawer": "Butt Connectors",
+      "unit": "each",
+      "color": "red",
+      "keywords": "butt butts splice red",
+      "active": true,
+      "sort": 0
+    },
+    {
+      "part_number": "HSA",
+      "name": "Butt connector 20-18",
+      "description": "TERMINAL BUTT HEAT SHRINK 20-18 GAUGE",
+      "drawer": "Butt Connectors",
+      "unit": "each",
+      "color": "red",
+      "keywords": "butt butts splice red",
+      "active": true,
+      "sort": 1
+    },
+    {
+      "part_number": "HSB",
+      "name": "Butt connector 16-14",
+      "description": "TERMINAL BUTT HEAT SHRINK 16-14 GAUGE",
+      "drawer": "Butt Connectors",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "butt butts splice blue",
+      "active": true,
+      "sort": 2
+    },
+    {
+      "part_number": "HSB-C",
+      "name": "Butt connector 16-14 (HSB-C)",
+      "description": "TERMINAL BUTT HEAT SHRINK 16-14 GAUGE",
+      "drawer": "Butt Connectors",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "butt butts splice blue",
+      "active": false,
+      "sort": 3
+    },
+    {
+      "part_number": "HSC",
+      "name": "Butt connector 12-10",
+      "description": "TERMINAL BUTT HEAT SHRINK 12-10 GAUGE",
+      "drawer": "Butt Connectors",
+      "unit": "each",
+      "color": "yellow",
+      "keywords": "butt butts splice yellow",
+      "active": true,
+      "sort": 4
+    },
+    {
+      "part_number": "HSRA14",
+      "name": "Ring 22-18 · 1/4\" stud",
+      "description": "TERMINAL RING HEAT SHRINK 22-18 GAUGE, 1/4\" STUD",
+      "drawer": "Ring & Spade",
+      "unit": "each",
+      "color": "red",
+      "keywords": "ring eye red quarter",
+      "active": true,
+      "sort": 5
+    },
+    {
+      "part_number": "HSRB6",
+      "name": "Ring 16-14 · #6 stud",
+      "description": "TERMINAL RING HEAT SHRINK 16-14 GAUGE, #6 STUD",
+      "drawer": "Ring & Spade",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "ring eye blue number six",
+      "active": true,
+      "sort": 6
+    },
+    {
+      "part_number": "HSRB14",
+      "name": "Ring 16-14 · 1/4\" stud",
+      "description": "TERMINAL RING HEAT SHRINK 16-14 GAUGE, 1/4\" STUD",
+      "drawer": "Ring & Spade",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "ring eye blue quarter",
+      "active": true,
+      "sort": 7
+    },
+    {
+      "part_number": "HSRB56",
+      "name": "Ring 16-14 · 5/16\" stud",
+      "description": "TERMINAL RING HEAT SHRINK 16-14 GAUGE, 5/16\" STUD",
+      "drawer": "Ring & Spade",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "ring eye blue five sixteenths",
+      "active": true,
+      "sort": 8
+    },
+    {
+      "part_number": "HSRB38",
+      "name": "Ring 16-14 · 3/8\" stud",
+      "description": "TERMINAL RING HEAT SHRINK 16-14 GAUGE, 3/8\" STUD",
+      "drawer": "Ring & Spade",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "ring eye blue three eighths",
+      "active": true,
+      "sort": 9
+    },
+    {
+      "part_number": "HSRC14",
+      "name": "Ring 12-10 · 1/4\" stud",
+      "description": "TERMINAL RING HEAT SHRINK 12-10 GAUGE, 1/4\" STUD",
+      "drawer": "Ring & Spade",
+      "unit": "each",
+      "color": "yellow",
+      "keywords": "ring eye yellow quarter",
+      "active": true,
+      "sort": 10
+    },
+    {
+      "part_number": "HSRC56",
+      "name": "Ring 12-10 · 5/16\" stud",
+      "description": "TERMINAL RING HEAT SHRINK 12-10 GAUGE, 5/16\" STUD",
+      "drawer": "Ring & Spade",
+      "unit": "each",
+      "color": "yellow",
+      "keywords": "ring eye yellow five sixteenths",
+      "active": true,
+      "sort": 11
+    },
+    {
+      "part_number": "HSRC38",
+      "name": "Ring 12-10 · 3/8\" stud",
+      "description": "TERMINAL RING HEAT SHRINK 12-10 GAUGE, 3/8\" STUD",
+      "drawer": "Ring & Spade",
+      "unit": "each",
+      "color": "yellow",
+      "keywords": "ring eye yellow three eighths",
+      "active": true,
+      "sort": 12
+    },
+    {
+      "part_number": "HSSB6",
+      "name": "Spade 16-14 · #6 stud",
+      "description": "TERMINAL SPADE HEAT SHRINK 16-14 GAUGE, #6 STUD",
+      "drawer": "Ring & Spade",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "spade fork blue number six",
+      "active": true,
+      "sort": 13
+    },
+    {
+      "part_number": "HSMTBF",
+      "name": "Male disconnect 16-14 · .250\"",
+      "description": "TERMINAL MALE FULL HEAT SHRINK 16-14 GAUGE, .250\" TAB",
+      "drawer": "Quick Disconnects",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "male spade disconnect quick blue",
+      "active": true,
+      "sort": 14
+    },
+    {
+      "part_number": "HSFRBF",
+      "name": "Female disconnect 16-14 · .250\"",
+      "description": "TERMINAL FEMALE FULL HEAT SHR 16-14 GAUGE, .250\" TAB",
+      "drawer": "Quick Disconnects",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "female spade disconnect quick blue",
+      "active": true,
+      "sort": 15
+    },
+    {
+      "part_number": "L214",
+      "name": "Lug 2 ga · 1/4\" stud",
+      "description": "BATTERY TERMINAL COPPER LUG 2 GAUGE, 1/4\" STUD",
+      "drawer": "Battery Lugs",
+      "unit": "each",
+      "color": "copper",
+      "keywords": "lug battery cable copper two gauge quarter",
+      "active": true,
+      "sort": 16
+    },
+    {
+      "part_number": "L238",
+      "name": "Lug 2 ga · 3/8\" stud",
+      "description": "BATTERY TERMINAL COPPER LUG 2 GAUGE, 3/8\" STUD",
+      "drawer": "Battery Lugs",
+      "unit": "each",
+      "color": "copper",
+      "keywords": "lug battery cable copper two gauge three eighths",
+      "active": true,
+      "sort": 17
+    },
+    {
+      "part_number": "L438",
+      "name": "Lug 4 ga · 3/8\" stud",
+      "description": "BATTERY TERMINAL COPPER LUG 4 GAUGE, 3/8\" STUD",
+      "drawer": "Battery Lugs",
+      "unit": "each",
+      "color": "copper",
+      "keywords": "lug battery cable copper four gauge three eighths",
+      "active": true,
+      "sort": 18
+    },
+    {
+      "part_number": "L2038",
+      "name": "Lug 2/0 ga · 3/8\" stud",
+      "description": "BATTERY TERMINAL COPPER LUG 2/0 GAUGE, 3/8\" STUD",
+      "drawer": "Battery Lugs",
+      "unit": "each",
+      "color": "copper",
+      "keywords": "lug battery cable copper two aught zero three eighths",
+      "active": true,
+      "sort": 19
+    },
+    {
+      "part_number": "DT042",
+      "name": "DT04 pin housing · 2-pin",
+      "description": "DEUTSCH PIN HOUSING 2 CAVITIES",
+      "drawer": "Deutsch",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "deutsch dt housing receptacle pin two",
+      "active": true,
+      "sort": 20
+    },
+    {
+      "part_number": "DT043",
+      "name": "DT04 pin housing · 3-pin",
+      "description": "DEUTSCH PIN HOUSING 3 CAVITIES",
+      "drawer": "Deutsch",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "deutsch dt housing receptacle pin three",
+      "active": true,
+      "sort": 21
+    },
+    {
+      "part_number": "DT044",
+      "name": "DT04 pin housing · 4-pin",
+      "description": "DEUTSCH PIN HOUSING 4 CAVITIES",
+      "drawer": "Deutsch",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "deutsch dt housing receptacle pin four",
+      "active": true,
+      "sort": 22
+    },
+    {
+      "part_number": "DT062",
+      "name": "DT06 socket housing · 2-pin",
+      "description": "DEUTSCH SOCKET HOUSING 2 CAVITIES",
+      "drawer": "Deutsch",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "deutsch dt housing plug socket two",
+      "active": true,
+      "sort": 23
+    },
+    {
+      "part_number": "DT063",
+      "name": "DT06 socket housing · 3-pin",
+      "description": "DEUTSCH SOCKET HOUSING 3 CAVITIES",
+      "drawer": "Deutsch",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "deutsch dt housing plug socket three",
+      "active": true,
+      "sort": 24
+    },
+    {
+      "part_number": "DTW2P",
+      "name": "Wedge W2P · 2-pin (pin side)",
+      "description": "DEUTSCH WEDGE 2 CAVITY, PIN-SIDE",
+      "drawer": "Deutsch",
+      "unit": "each",
+      "color": "orange",
+      "keywords": "deutsch dt wedge wedgelock lock two",
+      "active": true,
+      "sort": 25
+    },
+    {
+      "part_number": "DTW3P",
+      "name": "Wedge W3P · 3-pin (pin side)",
+      "description": "DEUTSCH WEDGE 3 CAVITY, PIN-SIDE",
+      "drawer": "Deutsch",
+      "unit": "each",
+      "color": "orange",
+      "keywords": "deutsch dt wedge wedgelock lock three",
+      "active": true,
+      "sort": 26
+    },
+    {
+      "part_number": "DTSB",
+      "name": "Socket terminal 16-14",
+      "description": "DEUTSCH SOCKET TERMINAL 16-14 GAUGE",
+      "drawer": "Deutsch",
+      "unit": "each",
+      "color": "silver",
+      "keywords": "deutsch dt socket terminal contact female",
+      "active": true,
+      "sort": 27
+    },
+    {
+      "part_number": "WPMTH1",
+      "name": "WP male housing · 1-pos",
+      "description": "WEATHER PACK CONNECTOR HOUSING 1 POSITION, MALE 12010996",
+      "drawer": "Weather Pack",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "weather pack weatherpack housing male one",
+      "active": true,
+      "sort": 28
+    },
+    {
+      "part_number": "WPMTH2",
+      "name": "WP male housing · 2-pos",
+      "description": "WEATHER PACK CONNECTOR HOUSING 2 POSITION, MALE 12010973",
+      "drawer": "Weather Pack",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "weather pack weatherpack housing male two",
+      "active": true,
+      "sort": 29
+    },
+    {
+      "part_number": "WPFTH2",
+      "name": "WP female housing · 2-pos",
+      "description": "WEATHER PACK CONNECTOR HOUSING 2 POSITION, FEMALE 12015792",
+      "drawer": "Weather Pack",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "weather pack weatherpack housing female two",
+      "active": true,
+      "sort": 30
+    },
+    {
+      "part_number": "WPMTA",
+      "name": "WP male terminal 20-18",
+      "description": "WEATHER PACK TERMINAL 20-18 GA, MALE 12089040",
+      "drawer": "Weather Pack",
+      "unit": "each",
+      "color": "silver",
+      "keywords": "weather pack weatherpack terminal pin male",
+      "active": true,
+      "sort": 31
+    },
+    {
+      "part_number": "WPFTA",
+      "name": "WP female terminal 20-18",
+      "description": "WEATHER PACK TERMINAL 20-18 GA, FEMALE 12089188",
+      "drawer": "Weather Pack",
+      "unit": "each",
+      "color": "silver",
+      "keywords": "weather pack weatherpack terminal socket female",
+      "active": true,
+      "sort": 32
+    },
+    {
+      "part_number": "WPFTB",
+      "name": "WP female terminal 16-14",
+      "description": "WEATHER PACK TERMINAL 16-14 GA, FEMALE 12124580",
+      "drawer": "Weather Pack",
+      "unit": "each",
+      "color": "silver",
+      "keywords": "weather pack weatherpack terminal socket female",
+      "active": true,
+      "sort": 33
+    },
+    {
+      "part_number": "WPMTC",
+      "name": "WP male terminal 12",
+      "description": "WEATHER PACK TERMINAL 12 GA, MALE 12124587",
+      "drawer": "Weather Pack",
+      "unit": "each",
+      "color": "silver",
+      "keywords": "weather pack weatherpack terminal pin male twelve",
+      "active": true,
+      "sort": 34
+    },
+    {
+      "part_number": "WPFTC",
+      "name": "WP female terminal 12",
+      "description": "WEATHER PACK TERMINAL 12 GA, FEMALE 12124581",
+      "drawer": "Weather Pack",
+      "unit": "each",
+      "color": "silver",
+      "keywords": "weather pack weatherpack terminal socket female twelve",
+      "active": true,
+      "sort": 35
+    },
+    {
+      "part_number": "MIC3-15",
+      "name": "Micro3 fuse 15A",
+      "description": "FUSE - MICRO 3 15 AMP, BLUE",
+      "drawer": "Fuses",
+      "unit": "each",
+      "color": "blue",
+      "keywords": "fuse micro micro3 fifteen amp blue",
+      "active": true,
+      "sort": 36
+    },
+    {
+      "part_number": "MIC2-20",
+      "name": "Micro2 fuse 20A",
+      "description": "FUSE - MICRO 2 20 AMP, YELLOW",
+      "drawer": "Fuses",
+      "unit": "each",
+      "color": "yellow",
+      "keywords": "fuse micro micro2 twenty amp yellow",
+      "active": true,
+      "sort": 37
+    },
+    {
+      "part_number": "FMM30",
+      "name": "FMM fuse 30A",
+      "description": "FUSE - FMM/MICRO 30 AMP, PINK",
+      "drawer": "Fuses",
+      "unit": "each",
+      "color": "pink",
+      "keywords": "fuse micro fmm thirty amp pink",
+      "active": true,
+      "sort": 38
+    },
+    {
+      "part_number": "ATO30QPAK",
+      "name": "ATO/ATC fuse 30A",
+      "description": "FUSE - ATO/ATC 30 AMP, GREEN",
+      "drawer": "Fuses",
+      "unit": "each",
+      "color": "green",
+      "keywords": "fuse ato atc blade thirty amp green",
+      "active": true,
+      "sort": 39
+    },
+    {
+      "part_number": "MWHS18-12",
+      "name": "Heat shrink 1/8\" · 12\" stick",
+      "description": "HEAT SHRINK MULTI-WALL 12\" STK 1/8\" ID, BLACK, 3:1 S/R",
+      "drawer": "Heat Shrink Tube",
+      "unit": "stick",
+      "color": "black",
+      "keywords": "heat shrink tube tubing eighth",
+      "active": true,
+      "sort": 40
+    },
+    {
+      "part_number": "MWHS36-12",
+      "name": "Heat shrink 3/16\" · 12\" stick",
+      "description": "HEAT SHRINK MULTI-WALL 12\" STK 3/16\" ID, BLACK, 3:1 S/R",
+      "drawer": "Heat Shrink Tube",
+      "unit": "stick",
+      "color": "black",
+      "keywords": "heat shrink tube tubing three sixteenths",
+      "active": true,
+      "sort": 41
+    },
+    {
+      "part_number": "MWHS14-12",
+      "name": "Heat shrink 1/4\" · 12\" stick",
+      "description": "HEAT SHRINK MULTI-WALL 12\" STK 1/4\" ID, BLACK, 3:1 S/R",
+      "drawer": "Heat Shrink Tube",
+      "unit": "stick",
+      "color": "black",
+      "keywords": "heat shrink tube tubing quarter",
+      "active": true,
+      "sort": 42
+    },
+    {
+      "part_number": "MWHS38-12",
+      "name": "Heat shrink 3/8\" · 12\" stick",
+      "description": "HEAT SHRINK MULTI-WALL 12\" STK 3/8\" ID, BLACK, 3:1 S/R",
+      "drawer": "Heat Shrink Tube",
+      "unit": "stick",
+      "color": "black",
+      "keywords": "heat shrink tube tubing three eighths",
+      "active": true,
+      "sort": 43
+    },
+    {
+      "part_number": "MWHS12-12",
+      "name": "Heat shrink 1/2\" · 12\" stick",
+      "description": "HEAT SHRINK MULTI-WALL 12\" STK 1/2\" ID, BLACK, 3:1 S/R",
+      "drawer": "Heat Shrink Tube",
+      "unit": "stick",
+      "color": "black",
+      "keywords": "heat shrink tube tubing half",
+      "active": true,
+      "sort": 44
+    },
+    {
+      "part_number": "MWHS34-12",
+      "name": "Heat shrink 3/4\" · 12\" stick",
+      "description": "HEAT SHRINK MULTI-WALL 12\" STK 3/4\" ID, BLACK, 3:1 S/R",
+      "drawer": "Heat Shrink Tube",
+      "unit": "stick",
+      "color": "black",
+      "keywords": "heat shrink tube tubing three quarter",
+      "active": true,
+      "sort": 45
+    },
+    {
+      "part_number": "2TY3",
+      "name": "Cable tie 3\" · 18 lb",
+      "description": "CABLE TIE 3\", BLACK, 18 LB TS",
+      "drawer": "Cable Ties",
+      "unit": "each",
+      "color": "black",
+      "keywords": "cable zip tie ties zipties three inch",
+      "active": true,
+      "sort": 46
+    },
+    {
+      "part_number": "2TY4",
+      "name": "Cable tie 4\" · 30 lb",
+      "description": "CABLE TIE 4\", BLACK, 30 LB TS",
+      "drawer": "Cable Ties",
+      "unit": "each",
+      "color": "black",
+      "keywords": "cable zip tie ties zipties four inch",
+      "active": true,
+      "sort": 47
+    },
+    {
+      "part_number": "2TY7",
+      "name": "Cable tie 7\" · 50 lb",
+      "description": "CABLE TIE 7\", BLACK, 50 LB TS",
+      "drawer": "Cable Ties",
+      "unit": "each",
+      "color": "black",
+      "keywords": "cable zip tie ties zipties seven inch",
+      "active": true,
+      "sort": 48
+    },
+    {
+      "part_number": "2TY11",
+      "name": "Cable tie 11\" · 50 lb",
+      "description": "CABLE TIE 11\", BLACK, 50 LB TS (TYTON)",
+      "drawer": "Cable Ties",
+      "unit": "each",
+      "color": "black",
+      "keywords": "cable zip tie ties zipties eleven inch",
+      "active": true,
+      "sort": 49
+    },
+    {
+      "part_number": "2TY15",
+      "name": "Cable tie 15\" · 50 lb",
+      "description": "CABLE TIE 15\", BLACK, 50 LB TS",
+      "drawer": "Cable Ties",
+      "unit": "each",
+      "color": "black",
+      "keywords": "cable zip tie ties zipties fifteen inch",
+      "active": true,
+      "sort": 50
+    },
+    {
+      "part_number": "2TY15HD",
+      "name": "Cable tie 15\" HD · 120 lb",
+      "description": "CABLE TIE 15\", BLACK, 120 LB TS, HD",
+      "drawer": "Cable Ties",
+      "unit": "each",
+      "color": "black",
+      "keywords": "cable zip tie ties zipties fifteen inch heavy duty hd",
+      "active": true,
+      "sort": 51
+    },
+    {
+      "part_number": "XPW20C6",
+      "name": "Wire 20 ga · blue",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 20 GAUGE, BLUE",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "blue",
+      "keywords": "wire primary twenty gauge blue",
+      "active": true,
+      "sort": 52
+    },
+    {
+      "part_number": "PW18C1",
+      "name": "Wire 18 ga · red",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 18 GAUGE, RED",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "red",
+      "keywords": "wire primary eighteen gauge red",
+      "active": true,
+      "sort": 53
+    },
+    {
+      "part_number": "PW18C2",
+      "name": "Wire 18 ga · black",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 18 GAUGE, BLACK",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "black",
+      "keywords": "wire primary eighteen gauge black",
+      "active": true,
+      "sort": 54
+    },
+    {
+      "part_number": "PW16C6",
+      "name": "Wire 16 ga · blue",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 16 GAUGE, BLUE",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "blue",
+      "keywords": "wire primary sixteen gauge blue",
+      "active": true,
+      "sort": 55
+    },
+    {
+      "part_number": "PW16C7",
+      "name": "Wire 16 ga · green",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 16 GAUGE, GREEN",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "green",
+      "keywords": "wire primary sixteen gauge green",
+      "active": true,
+      "sort": 56
+    },
+    {
+      "part_number": "PW14C1",
+      "name": "Wire 14 ga · red",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 14 GAUGE, RED",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "red",
+      "keywords": "wire primary fourteen gauge red",
+      "active": true,
+      "sort": 57
+    },
+    {
+      "part_number": "PW14C2",
+      "name": "Wire 14 ga · black",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 14 GAUGE, BLACK",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "black",
+      "keywords": "wire primary fourteen gauge black",
+      "active": true,
+      "sort": 58
+    },
+    {
+      "part_number": "PW14C6",
+      "name": "Wire 14 ga · blue",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 14 GAUGE, BLUE",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "blue",
+      "keywords": "wire primary fourteen gauge blue",
+      "active": true,
+      "sort": 59
+    },
+    {
+      "part_number": "PW10C1",
+      "name": "Wire 10 ga · red",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 10 GAUGE, RED",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "red",
+      "keywords": "wire primary ten gauge red",
+      "active": true,
+      "sort": 60
+    },
+    {
+      "part_number": "PW10C2",
+      "name": "Wire 10 ga · black",
+      "description": "PRIMARY WIRE GPT 100' SPOOL 10 GAUGE, BLACK",
+      "drawer": "Wire",
+      "unit": "ft",
+      "color": "black",
+      "keywords": "wire primary ten gauge black",
+      "active": true,
+      "sort": 61
+    },
+    {
+      "part_number": "X14SBT",
+      "name": "Braided loom 1/4\"",
+      "description": "LOOM SPLIT BRAIDED SLEEVE 1/4\" 100' BLACK",
+      "drawer": "Loom & Tape",
+      "unit": "ft",
+      "color": "black",
+      "keywords": "loom braided sleeve split quarter",
+      "active": true,
+      "sort": 62
+    },
+    {
+      "part_number": "X38SBT",
+      "name": "Braided loom 3/8\"",
+      "description": "LOOM SPLIT BRAIDED SLEEVE 3/8\" 75' BLACK",
+      "drawer": "Loom & Tape",
+      "unit": "ft",
+      "color": "black",
+      "keywords": "loom braided sleeve split three eighths",
+      "active": true,
+      "sort": 63
+    },
+    {
+      "part_number": "X12SBT",
+      "name": "Braided loom 1/2\"",
+      "description": "LOOM SPLIT BRAIDED SLEEVE 1/2\" 75' BLACK",
+      "drawer": "Loom & Tape",
+      "unit": "ft",
+      "color": "black",
+      "keywords": "loom braided sleeve split half",
+      "active": true,
+      "sort": 64
+    },
+    {
+      "part_number": "XTESA51036",
+      "name": "Tesa harness tape 19mm",
+      "description": "TESA WIRE HARNESS TAPE 19MM X 25M PET (SMOOTH)",
+      "drawer": "Loom & Tape",
+      "unit": "roll",
+      "color": "black",
+      "keywords": "tesa tape harness cloth roll",
+      "active": true,
+      "sort": 65
+    },
+    {
+      "part_number": "C14",
+      "name": "Cushion clamp 1/4\"",
+      "description": "CLAMP RUBBER CUSHIONED 1/4\" DIAMETER, 1/4\" STUD",
+      "drawer": "Clamps & Hardware",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "clamp cushion cushioned rubber adel loop quarter",
+      "active": true,
+      "sort": 66
+    },
+    {
+      "part_number": "C12",
+      "name": "Cushion clamp 1/2\"",
+      "description": "CLAMP RUBBER CUSHIONED 1/2\" DIAMETER, 1/4\" STUD",
+      "drawer": "Clamps & Hardware",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "clamp cushion cushioned rubber adel loop half",
+      "active": true,
+      "sort": 67
+    },
+    {
+      "part_number": "XC58",
+      "name": "Cushion clamp 5/8\"",
+      "description": "CLAMP RUBBER CUSHIONED 5/8\" DIAMETER, 1/4\" STUD",
+      "drawer": "Clamps & Hardware",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "clamp cushion cushioned rubber adel loop five eighths",
+      "active": true,
+      "sort": 68
+    },
+    {
+      "part_number": "C1",
+      "name": "Cushion clamp 1\"",
+      "description": "CLAMP RUBBER CUSHIONED 1\" DIAMETER, 1/4\" STUD",
+      "drawer": "Clamps & Hardware",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "clamp cushion cushioned rubber adel loop one inch",
+      "active": true,
+      "sort": 69
+    },
+    {
+      "part_number": "C138",
+      "name": "Cushion clamp 1-3/8\"",
+      "description": "CLAMP RUBBER CUSHIONED 1-3/8\" DIAMETER, 1/4\" STUD",
+      "drawer": "Clamps & Hardware",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "clamp cushion cushioned rubber adel loop one and three eighths",
+      "active": true,
+      "sort": 70
+    },
+    {
+      "part_number": "X12X114T",
+      "name": "Tek screw #12 × 1-1/4\"",
+      "description": "TEK SCREW HEX WASHER HD #12 X 1-1/4\"",
+      "drawer": "Clamps & Hardware",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "tek screw self tapping drilling number twelve",
+      "active": true,
+      "sort": 71
+    },
+    {
+      "part_number": "14X1T",
+      "name": "Tek screw 1/4\" × 1\"",
+      "description": "TEK SCREW HEX WASHER HD 1/4\" X 1\"",
+      "drawer": "Clamps & Hardware",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "tek screw self tapping drilling quarter",
+      "active": true,
+      "sort": 72
+    },
+    {
+      "part_number": "14X1FW",
+      "name": "Fender washer 1/4\" × 1\"",
+      "description": "FENDER WASHER USS ZINC 1/4\" X 1\"",
+      "drawer": "Clamps & Hardware",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "fender washer quarter",
+      "active": true,
+      "sort": 73
+    },
+    {
+      "part_number": "FLH14",
+      "name": "Fuel line 1/4\"",
+      "description": "HOSE - FUEL LINE 1/4\" X 25'",
+      "drawer": "Clamps & Hardware",
+      "unit": "ft",
+      "color": "black",
+      "keywords": "fuel line hose quarter",
+      "active": true,
+      "sort": 74
+    },
+    {
+      "part_number": "XBF5.125",
+      "name": "Butane (torch)",
+      "description": "BUTANE FUEL FOR TORCHES 9.12 OZ.",
+      "drawer": "Shop Supplies",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "butane torch fuel",
+      "active": false,
+      "sort": 75
+    },
+    {
+      "part_number": "24PB",
+      "name": "Metal parts box 24 comp",
+      "description": "PARTS BOX-METAL 24 COMP 18\" X 12\" X 3\", GREY",
+      "drawer": "Shop Supplies",
+      "unit": "each",
+      "color": "gray",
+      "keywords": "parts box organizer",
+      "active": false,
+      "sort": 76
+    }
+  ],
+  "kits": [
+    {
+      "id": "dt-2",
+      "drawer": "Deutsch",
+      "name": "Deutsch DT 2-pin set",
+      "short": "2-pin",
+      "keywords": "deutsch dt two pin 2 set kit connector",
+      "items": [
+        {
+          "part_number": "DT042",
+          "qty": 1
+        },
+        {
+          "part_number": "DTW2P",
+          "qty": 1
+        },
+        {
+          "part_number": "DT062",
+          "qty": 1
+        },
+        {
+          "part_number": "DTSB",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "dt-3",
+      "drawer": "Deutsch",
+      "name": "Deutsch DT 3-pin set",
+      "short": "3-pin",
+      "keywords": "deutsch dt three pin 3 set kit connector",
+      "items": [
+        {
+          "part_number": "DT043",
+          "qty": 1
+        },
+        {
+          "part_number": "DTW3P",
+          "qty": 1
+        },
+        {
+          "part_number": "DT063",
+          "qty": 1
+        },
+        {
+          "part_number": "DTSB",
+          "qty": 3
+        }
+      ]
+    }
+  ]
+}
