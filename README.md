@@ -45,9 +45,13 @@ It used to be its own app (S10skeleton/PartsPicker); it now lives here under the
 ## How rendering works
 
 - The browser builds a prompt per pass (`shared/pipeline.js`) from the parts' specs and product photos.
-- `netlify/functions/render-submit` and `render-status` forward the job to the fal.ai queue. The fal.ai key
-  stays on the server, and the server only spends credit when the request carries the shop passcode.
-- Models are listed in `shared/models.js`. Switch in Settings; if fal.ai renames an endpoint, override it in
+- Two render services: **Google Gemini** direct (Nano Banana, key `GEMINI_API_KEY`) and **fal.ai** (key `FAL_KEY`).
+  Settings > Render service picks one; the default, Automatic, uses Gemini whenever its key is set.
+- `netlify/functions/render-submit` and `render-status` take the job. fal.ai jobs go to the fal.ai queue. Gemini jobs
+  are saved in Netlify Blobs and run by `gemini-run-background` (Gemini can take longer than a normal function may
+  run), which calls Google's Interactions API and falls back to `generateContent` if that refuses the request shape.
+  Keys stay on the server, and the server only spends credit for signed-in advisors and admins.
+- Models are listed in `shared/models.js`. Switch in Settings; if a provider renames a model, override it in
   Settings > Advanced.
 - With no key (or locally with `npm run dev`), renders fall back to **demo renders**: stamped copies of the
   photo, so the whole flow can be shown without spending anything.
@@ -64,12 +68,14 @@ in the private `bv-media` bucket under content-hash names, shown through signed 
 
 ## Turn on real renders
 
-1. Create a fal.ai account, add credit, and create an API key.
-2. In Netlify: Site configuration → Environment variables, add `FAL_KEY`. Redeploy.
+1. Google (default): in Google AI Studio (aistudio.google.com) create an API key, then set up billing for its
+   Google Cloud project (the image models have no free tier). In Netlify: Site configuration → Environment
+   variables, add `GEMINI_API_KEY`. Redeploy.
+2. Or fal.ai: create an account, add credit, create an API key, and add it in Netlify as `FAL_KEY`. Redeploy.
 3. Renders only run for signed-in staff; the render functions check the sign-in with Supabase before spending credit.
    (Demo-mode deployments use a shared `APP_PASSCODE` instead.)
 
-Cost is about $0.03–$0.08 per image depending on the model. A full build (3 photos × 4 passes × 2 versions)
+Cost is about $0.03–$0.13 per image depending on the model (Nano Banana 2.1 on Google: about $0.05 at 2K). A full build (3 photos × 4 passes × 2 versions)
 is about 24 images.
 
 ## Catalog
@@ -85,5 +91,5 @@ licensed images in Catalog.
 npm install
 npm run dev     # app with demo renders
 npm test        # prompt builder + render server tests
-npx netlify dev # app + render functions locally (needs FAL_KEY in .env)
+npx netlify dev # app + render functions locally (needs GEMINI_API_KEY or FAL_KEY in .env)
 ```

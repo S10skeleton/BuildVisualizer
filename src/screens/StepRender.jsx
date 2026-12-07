@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { ANGLES, buildPassPrompt } from '../../shared/pipeline'
-import { getModel } from '../../shared/models'
-import { NoKeyError, demoVariant, renderVariant } from '../lib/render'
+import { getGeminiModel, getModel } from '../../shared/models'
+import { NoKeyError, demoVariant, refsLimit, renderVariant } from '../lib/render'
 import { angleState, keyOf, partsKey } from '../lib/renderState'
 import { go } from '../App'
 
@@ -13,7 +13,10 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
   const [showPrompt, setShowPrompt] = useState(null)
 
   const renderParts = lines.filter((l) => !l.custom)
-  const model = getModel(settings.modelId)
+  const falLabel = getModel(settings.modelId).label
+  const gemLabel = `Google ${getGeminiModel(settings.geminiModel).label}`
+  const modelLabel = settings.provider === 'fal' ? `fal.ai ${falLabel}`
+    : settings.provider === 'gemini' ? gemLabel : `${gemLabel} (fal.ai if no Google key)`
   const anglesWithPhotos = ANGLES.filter((a) => build.photos?.[a.id])
 
   const setPass = (angle, passId, fn) => mutate((b) => {
@@ -31,7 +34,7 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
     const key = `${angle}:${passId}`
     running.current.add(key); force((n) => n + 1)
     const { prompt, images } = buildPassPrompt({
-      vehicle: getLatest().vehicle, angle, passId, parts: entry.parts, baseImage: entry.base, maxRefs: model.maxRefs,
+      vehicle: getLatest().vehicle, angle, passId, parts: entry.parts, baseImage: entry.base, maxRefs: refsLimit(settings),
     })
     setPass(angle, passId, () => ({
       status: 'running', variants: [], picked: 0, error: '', prompt,
@@ -96,13 +99,13 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
             <div className="sub">Each angle renders in passes, one zone at a time. Pick the best version of each pass; the next pass builds on your pick. Approve each finished angle to put it on the quote.</div>
           </div>
           <div className="row">
-            <span className="tag">Model: {model.label}</span>
+            <span className="tag">Model: {modelLabel}</span>
             <span className="tag">{settings.variants} version{settings.variants > 1 ? 's' : ''} per pass</span>
             <button type="button" className="btn primary" disabled={running.current.size > 0}
               onClick={async () => { for (const a of anglesWithPhotos) await runAll(a.id) }}>RENDER EVERYTHING</button>
           </div>
         </div>
-        {demoReason && <div className="banner"><strong>Demo renders.</strong> {demoReason}. These are stamped copies of the photo so you can walk through the flow; add the fal.ai key and shop passcode in Netlify for real renders.</div>}
+        {demoReason && <div className="banner"><strong>Demo renders.</strong> {demoReason}. These are stamped copies of the photo so you can walk through the flow; add GEMINI_API_KEY (or FAL_KEY) in Netlify for real renders.</div>}
         {noPhoto.length > 0 && <div className="sub"><span className="tag warn">Heads up</span> {noPhoto.length} part{noPhoto.length > 1 ? 's have' : ' has'} no product photo, so the AI works from the name only: {noPhoto.map((p) => p.name).join(', ')}. Add photos in Catalog for accurate renders.</div>}
       </div>
 
