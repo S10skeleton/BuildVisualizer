@@ -17,7 +17,7 @@ test('guard: passcode mode', async () => {
 test('guard: supabase mode', async () => {
   const sb = { url: 'https://sb.test', key: 'pk' }
   const staff = (answer, ok = true) => async (url, init) => {
-    assert.equal(url, 'https://sb.test/rest/v1/rpc/bv_is_staff')
+    assert.equal(url, 'https://sb.test/rest/v1/rpc/bv_can_build')
     assert.equal(init.headers.apikey, 'pk')
     return new Response(JSON.stringify(answer), { status: ok ? 200 : 401 })
   }
@@ -25,6 +25,17 @@ test('guard: supabase mode', async () => {
   assert.equal(await guard(req({ authorization: 'Bearer abc.def' }), env, sb, staff(true)), null)
   assert.equal((await guard(req({ authorization: 'Bearer abc.def' }), env, sb, staff(false))).status, 403)
   assert.equal((await guard(req({ authorization: 'Bearer abc.def' }), env, sb, staff({}, false))).status, 401)
+})
+
+test('guard: falls back to the staff check before the Parts Picker SQL is applied', async () => {
+  const sb = { url: 'https://sb.test', key: 'pk' }
+  const calls = []
+  const fake = async (url) => {
+    calls.push(url.split('/').pop())
+    return url.endsWith('bv_can_build') ? new Response('{}', { status: 404 }) : new Response('true')
+  }
+  assert.equal(await guard(req({ authorization: 'Bearer abc.def' }), env, sb, fake), null)
+  assert.deepEqual(calls, ['bv_can_build', 'bv_is_staff'])
 })
 
 test('queue url check', () => {

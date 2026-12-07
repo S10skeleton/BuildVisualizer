@@ -1,0 +1,45 @@
+{
+  "drawers": [
+    "Butt Connectors",
+    "Ring & Spade",
+    "Quick Disconnects",
+    "Battery Lugs",
+    "Deutsch",
+    "Weather Pack",
+    "Fuses",
+    "Heat Shrink Tube",
+    "Cable Ties",
+    "Wire",
+    "Loom & Tape",
+    "Clamps & Hardware",
+    "Shop Supplies"
+  ],
+  "kits": [
+    {
+      "id": "dt-2",
+      "drawer": "Deutsch",
+      "name": "Deutsch DT 2-pin set",
+      "short": "2-pin",
+      "keywords": "deutsch dt two pin 2 set kit connector",
+      "items": [
+        { "part_number": "DT042", "qty": 1 },
+        { "part_number": "DTW2P", "qty": 1 },
+        { "part_number": "DT062", "qty": 1 },
+        { "part_number": "DTSB", "qty": 2 }
+      ]
+    },
+    {
+      "id": "dt-3",
+      "drawer": "Deutsch",
+      "name": "Deutsch DT 3-pin set",
+      "short": "3-pin",
+      "keywords": "deutsch dt three pin 3 set kit connector",
+      "items": [
+        { "part_number": "DT043", "qty": 1 },
+        { "part_number": "DTW3P", "qty": 1 },
+        { "part_number": "DT063", "qty": 1 },
+        { "part_number": "DTSB", "qty": 3 }
+      ]
+    }
+  ]
+}

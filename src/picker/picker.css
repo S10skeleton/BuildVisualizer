@@ -1,0 +1,94 @@
+/* Parts Picker styles, scoped under .pp so they don't fight Build Visualizer's. */
+.pp button, .pp input, .pp textarea { font: inherit; color: inherit; }
+.pp button { cursor: pointer; touch-action: manipulation; }
+.pp button:disabled { opacity: 0.45; cursor: default; }
+.pp :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.pp .screen {
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pp .spacer { flex: 1; }
+.pp .label { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.pp .title { font: 700 26px/1.1 var(--display); letter-spacing: 1px; margin: 0; }
+.pp .sub { font-size: 13px; color: var(--muted); }
+.pp .row { display: flex; align-items: center; gap: 10px; }
+.pp .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pp .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.pp .list { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.pp .list > * + * { border-top: 1px solid var(--line-soft); }
+.pp .btn {
+  min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel);
+  color: var(--text-2); font-weight: 600; padding: 0 16px;
+}
+.pp .btn.selected { border: 2px solid var(--orange); background: var(--orange-bg); color: var(--text); }
+.pp .btn-primary {
+  min-height: 64px; border-radius: 14px; border: 0; background: var(--orange); color: #111;
+  font: 700 22px var(--display); letter-spacing: 2px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 20px;
+}
+.pp .btn-primary.split { justify-content: space-between; font-size: 20px; letter-spacing: 1px; }
+.pp .icon-btn {
+  width: 48px; height: 48px; flex: none; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--panel); display: grid; place-items: center; padding: 0;
+}
+.pp .icon-btn.orange { background: var(--orange); border: 0; }
+.pp .input {
+  width: 100%; min-width: 0; height: 54px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--panel); padding: 0 14px; font-size: 16px;
+}
+.pp .input.big { height: 60px; font: 700 28px var(--display); letter-spacing: 2px; }
+.pp .chip {
+  flex: none; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line);
+  background: var(--panel); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px;
+}
+.pp .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.pp .tile {
+  min-height: 72px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel);
+  text-align: left; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+}
+.pp .tile .name { font: 600 14px/1.15 Inter, sans-serif; }
+.pp .tile .count { font-size: 12px; color: var(--muted); }
+.pp .part-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+.pp .part-row .info { flex: 1; min-width: 0; }
+.pp .part-row .name { font-size: 15px; font-weight: 600; }
+.pp .part-row .pn { font-size: 12px; color: var(--muted); }
+.pp .stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+.pp .stepper button { width: 44px; height: 44px; border-radius: 10px; font-size: 22px; line-height: 1; padding: 0; }
+.pp .stepper .minus { border: 1px solid var(--line); background: var(--bg); }
+.pp .stepper .plus { border: 0; background: var(--orange); color: #111; }
+.pp .stepper .qty { min-width: 34px; text-align: center; font: 700 22px var(--display); }
+.pp .stepper .qty small { font: 500 11px Inter, sans-serif; color: var(--muted); display: block; margin-top: -2px; }
+.pp .dot { width: 10px; height: 10px; border-radius: 5px; flex: none; }
+.pp .thumb { width: 44px; height: 44px; border-radius: 10px; flex: none; display: grid; place-items: center; background: #2a2b2e; overflow: hidden; }
+.pp .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pp .pin-dots { display: flex; gap: 14px; justify-content: center; }
+.pp .pin-dots span { width: 18px; height: 18px; border-radius: 9px; border: 2px solid var(--line); }
+.pp .pin-dots span.on { background: var(--orange); border-color: var(--orange); }
+.pp .keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pp .keypad button { height: 64px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); font: 700 28px var(--display); }
+.pp .banner { border-radius: 12px; padding: 10px 14px; font-size: 13px; background: var(--orange-bg); color: #ffb48a; border: 1px solid #4a2a16; }
+.pp .error { color: var(--danger); font-size: 14px; }
+.pp .mic-ring { width: 136px; height: 136px; border-radius: 68px; border: 6px solid #4a2a16; display: grid; place-items: center; margin: 0 auto; }
+.pp .mic-ring.live { border-color: var(--orange); animation: pulse 1.2s ease-in-out infinite; }
+.pp .mic-ring button { width: 104px; height: 104px; border-radius: 52px; border: 0; background: var(--orange); display: grid; place-items: center; }
+@keyframes pulse {50% { border-color: #4a2a16; } }
+@media (prefers-reduced-motion: reduce) {
+  .pp .mic-ring.live { animation: none; } }
+.pp textarea.input { height: 72px; padding: 10px 14px; resize: none; }
+.pp .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Build Visualizer's global classes share names with these; undo what they'd add here. */
+.pp { color: var(--text); font: 400 16px/1.35 Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.pp .card { padding: 0; }
+.pp .row { flex-wrap: nowrap; }
+.pp .btn { display: inline-block; text-decoration: none; }
+.pp .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pp .stepper .qty { display: block; gap: 0; }
+.pp textarea.input { resize: none; }
+.pp .label { font-weight: 400; }
+.pp .thumb { color: inherit; font: inherit; }
+.pp.in-app .screen { min-height: calc(100dvh - 61px); }

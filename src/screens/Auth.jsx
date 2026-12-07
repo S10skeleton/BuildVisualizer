@@ -34,7 +34,8 @@ function Shell({ children }) {
   return (
     <main className="page" style={{ maxWidth: 440, minHeight: '100vh', justifyContent: 'center' }}>
       <img src="/logo.png" alt="3D Offroad" style={{ width: 120, alignSelf: 'center' }} />
-      <h1 className="h1" style={{ textAlign: 'center' }}>BUILD VISUALIZER</h1>
+      <h1 className="h1" style={{ textAlign: 'center' }}>3D OFFROAD SHOP</h1>
+      <div className="sub" style={{ textAlign: 'center', marginTop: -8 }}>Build Visualizer · Parts Picker</div>
       {children}
     </main>
   )

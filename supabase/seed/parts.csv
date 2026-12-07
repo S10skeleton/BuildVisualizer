@@ -1,0 +1,78 @@
+part_number,name,description,drawer,unit,color,keywords,active
+HSA-C,Butt connector 22-18,TERMINAL BUTT HEAT SHRINK 22-18 GAUGE,Butt Connectors,each,red,butt butts splice red,true
+HSA,Butt connector 20-18,TERMINAL BUTT HEAT SHRINK 20-18 GAUGE,Butt Connectors,each,red,butt butts splice red,true
+HSB,Butt connector 16-14,TERMINAL BUTT HEAT SHRINK 16-14 GAUGE,Butt Connectors,each,blue,butt butts splice blue,true
+HSB-C,Butt connector 16-14 (HSB-C),TERMINAL BUTT HEAT SHRINK 16-14 GAUGE,Butt Connectors,each,blue,butt butts splice blue,false
+HSC,Butt connector 12-10,TERMINAL BUTT HEAT SHRINK 12-10 GAUGE,Butt Connectors,each,yellow,butt butts splice yellow,true
+HSRA14,"Ring 22-18 · 1/4"" stud","TERMINAL RING HEAT SHRINK 22-18 GAUGE, 1/4"" STUD",Ring & Spade,each,red,ring eye red quarter,true
+HSRB6,"Ring 16-14 · #6 stud","TERMINAL RING HEAT SHRINK 16-14 GAUGE, #6 STUD",Ring & Spade,each,blue,ring eye blue number six,true
+HSRB14,"Ring 16-14 · 1/4"" stud","TERMINAL RING HEAT SHRINK 16-14 GAUGE, 1/4"" STUD",Ring & Spade,each,blue,ring eye blue quarter,true
+HSRB56,"Ring 16-14 · 5/16"" stud","TERMINAL RING HEAT SHRINK 16-14 GAUGE, 5/16"" STUD",Ring & Spade,each,blue,ring eye blue five sixteenths,true
+HSRB38,"Ring 16-14 · 3/8"" stud","TERMINAL RING HEAT SHRINK 16-14 GAUGE, 3/8"" STUD",Ring & Spade,each,blue,ring eye blue three eighths,true
+HSRC14,"Ring 12-10 · 1/4"" stud","TERMINAL RING HEAT SHRINK 12-10 GAUGE, 1/4"" STUD",Ring & Spade,each,yellow,ring eye yellow quarter,true
+HSRC56,"Ring 12-10 · 5/16"" stud","TERMINAL RING HEAT SHRINK 12-10 GAUGE, 5/16"" STUD",Ring & Spade,each,yellow,ring eye yellow five sixteenths,true
+HSRC38,"Ring 12-10 · 3/8"" stud","TERMINAL RING HEAT SHRINK 12-10 GAUGE, 3/8"" STUD",Ring & Spade,each,yellow,ring eye yellow three eighths,true
+HSSB6,"Spade 16-14 · #6 stud","TERMINAL SPADE HEAT SHRINK 16-14 GAUGE, #6 STUD",Ring & Spade,each,blue,spade fork blue number six,true
+HSMTBF,"Male disconnect 16-14 · .250""","TERMINAL MALE FULL HEAT SHRINK 16-14 GAUGE, .250"" TAB",Quick Disconnects,each,blue,male spade disconnect quick blue,true
+HSFRBF,"Female disconnect 16-14 · .250""","TERMINAL FEMALE FULL HEAT SHR 16-14 GAUGE, .250"" TAB",Quick Disconnects,each,blue,female spade disconnect quick blue,true
+L214,"Lug 2 ga · 1/4"" stud","BATTERY TERMINAL COPPER LUG 2 GAUGE, 1/4"" STUD",Battery Lugs,each,copper,lug battery cable copper two gauge quarter,true
+L238,"Lug 2 ga · 3/8"" stud","BATTERY TERMINAL COPPER LUG 2 GAUGE, 3/8"" STUD",Battery Lugs,each,copper,lug battery cable copper two gauge three eighths,true
+L438,"Lug 4 ga · 3/8"" stud","BATTERY TERMINAL COPPER LUG 4 GAUGE, 3/8"" STUD",Battery Lugs,each,copper,lug battery cable copper four gauge three eighths,true
+L2038,"Lug 2/0 ga · 3/8"" stud","BATTERY TERMINAL COPPER LUG 2/0 GAUGE, 3/8"" STUD",Battery Lugs,each,copper,lug battery cable copper two aught zero three eighths,true
+DT042,DT04 pin housing · 2-pin,DEUTSCH PIN HOUSING 2 CAVITIES,Deutsch,each,gray,deutsch dt housing receptacle pin two,true
+DT043,DT04 pin housing · 3-pin,DEUTSCH PIN HOUSING 3 CAVITIES,Deutsch,each,gray,deutsch dt housing receptacle pin three,true
+DT044,DT04 pin housing · 4-pin,DEUTSCH PIN HOUSING 4 CAVITIES,Deutsch,each,gray,deutsch dt housing receptacle pin four,true
+DT062,DT06 socket housing · 2-pin,DEUTSCH SOCKET HOUSING 2 CAVITIES,Deutsch,each,gray,deutsch dt housing plug socket two,true
+DT063,DT06 socket housing · 3-pin,DEUTSCH SOCKET HOUSING 3 CAVITIES,Deutsch,each,gray,deutsch dt housing plug socket three,true
+DTW2P,Wedge W2P · 2-pin (pin side),"DEUTSCH WEDGE 2 CAVITY, PIN-SIDE",Deutsch,each,orange,deutsch dt wedge wedgelock lock two,true
+DTW3P,Wedge W3P · 3-pin (pin side),"DEUTSCH WEDGE 3 CAVITY, PIN-SIDE",Deutsch,each,orange,deutsch dt wedge wedgelock lock three,true
+DTSB,Socket terminal 16-14,DEUTSCH SOCKET TERMINAL 16-14 GAUGE,Deutsch,each,silver,deutsch dt socket terminal contact female,true
+WPMTH1,WP male housing · 1-pos,"WEATHER PACK CONNECTOR HOUSING 1 POSITION, MALE 12010996",Weather Pack,each,gray,weather pack weatherpack housing male one,true
+WPMTH2,WP male housing · 2-pos,"WEATHER PACK CONNECTOR HOUSING 2 POSITION, MALE 12010973",Weather Pack,each,gray,weather pack weatherpack housing male two,true
+WPFTH2,WP female housing · 2-pos,"WEATHER PACK CONNECTOR HOUSING 2 POSITION, FEMALE 12015792",Weather Pack,each,gray,weather pack weatherpack housing female two,true
+WPMTA,WP male terminal 20-18,"WEATHER PACK TERMINAL 20-18 GA, MALE 12089040",Weather Pack,each,silver,weather pack weatherpack terminal pin male,true
+WPFTA,WP female terminal 20-18,"WEATHER PACK TERMINAL 20-18 GA, FEMALE 12089188",Weather Pack,each,silver,weather pack weatherpack terminal socket female,true
+WPFTB,WP female terminal 16-14,"WEATHER PACK TERMINAL 16-14 GA, FEMALE 12124580",Weather Pack,each,silver,weather pack weatherpack terminal socket female,true
+WPMTC,WP male terminal 12,"WEATHER PACK TERMINAL 12 GA, MALE 12124587",Weather Pack,each,silver,weather pack weatherpack terminal pin male twelve,true
+WPFTC,WP female terminal 12,"WEATHER PACK TERMINAL 12 GA, FEMALE 12124581",Weather Pack,each,silver,weather pack weatherpack terminal socket female twelve,true
+MIC3-15,Micro3 fuse 15A,"FUSE - MICRO 3 15 AMP, BLUE",Fuses,each,blue,fuse micro micro3 fifteen amp blue,true
+MIC2-20,Micro2 fuse 20A,"FUSE - MICRO 2 20 AMP, YELLOW",Fuses,each,yellow,fuse micro micro2 twenty amp yellow,true
+FMM30,FMM fuse 30A,"FUSE - FMM/MICRO 30 AMP, PINK",Fuses,each,pink,fuse micro fmm thirty amp pink,true
+ATO30QPAK,ATO/ATC fuse 30A,"FUSE - ATO/ATC 30 AMP, GREEN",Fuses,each,green,fuse ato atc blade thirty amp green,true
+MWHS18-12,"Heat shrink 1/8"" · 12"" stick","HEAT SHRINK MULTI-WALL 12"" STK 1/8"" ID, BLACK, 3:1 S/R",Heat Shrink Tube,stick,black,heat shrink tube tubing eighth,true
+MWHS36-12,"Heat shrink 3/16"" · 12"" stick","HEAT SHRINK MULTI-WALL 12"" STK 3/16"" ID, BLACK, 3:1 S/R",Heat Shrink Tube,stick,black,heat shrink tube tubing three sixteenths,true
+MWHS14-12,"Heat shrink 1/4"" · 12"" stick","HEAT SHRINK MULTI-WALL 12"" STK 1/4"" ID, BLACK, 3:1 S/R",Heat Shrink Tube,stick,black,heat shrink tube tubing quarter,true
+MWHS38-12,"Heat shrink 3/8"" · 12"" stick","HEAT SHRINK MULTI-WALL 12"" STK 3/8"" ID, BLACK, 3:1 S/R",Heat Shrink Tube,stick,black,heat shrink tube tubing three eighths,true
+MWHS12-12,"Heat shrink 1/2"" · 12"" stick","HEAT SHRINK MULTI-WALL 12"" STK 1/2"" ID, BLACK, 3:1 S/R",Heat Shrink Tube,stick,black,heat shrink tube tubing half,true
+MWHS34-12,"Heat shrink 3/4"" · 12"" stick","HEAT SHRINK MULTI-WALL 12"" STK 3/4"" ID, BLACK, 3:1 S/R",Heat Shrink Tube,stick,black,heat shrink tube tubing three quarter,true
+2TY3,"Cable tie 3"" · 18 lb","CABLE TIE 3"", BLACK, 18 LB TS",Cable Ties,each,black,cable zip tie ties zipties three inch,true
+2TY4,"Cable tie 4"" · 30 lb","CABLE TIE 4"", BLACK, 30 LB TS",Cable Ties,each,black,cable zip tie ties zipties four inch,true
+2TY7,"Cable tie 7"" · 50 lb","CABLE TIE 7"", BLACK, 50 LB TS",Cable Ties,each,black,cable zip tie ties zipties seven inch,true
+2TY11,"Cable tie 11"" · 50 lb","CABLE TIE 11"", BLACK, 50 LB TS (TYTON)",Cable Ties,each,black,cable zip tie ties zipties eleven inch,true
+2TY15,"Cable tie 15"" · 50 lb","CABLE TIE 15"", BLACK, 50 LB TS",Cable Ties,each,black,cable zip tie ties zipties fifteen inch,true
+2TY15HD,"Cable tie 15"" HD · 120 lb","CABLE TIE 15"", BLACK, 120 LB TS, HD",Cable Ties,each,black,cable zip tie ties zipties fifteen inch heavy duty hd,true
+XPW20C6,Wire 20 ga · blue,"PRIMARY WIRE GPT 100' SPOOL 20 GAUGE, BLUE",Wire,ft,blue,wire primary twenty gauge blue,true
+PW18C1,Wire 18 ga · red,"PRIMARY WIRE GPT 100' SPOOL 18 GAUGE, RED",Wire,ft,red,wire primary eighteen gauge red,true
+PW18C2,Wire 18 ga · black,"PRIMARY WIRE GPT 100' SPOOL 18 GAUGE, BLACK",Wire,ft,black,wire primary eighteen gauge black,true
+PW16C6,Wire 16 ga · blue,"PRIMARY WIRE GPT 100' SPOOL 16 GAUGE, BLUE",Wire,ft,blue,wire primary sixteen gauge blue,true
+PW16C7,Wire 16 ga · green,"PRIMARY WIRE GPT 100' SPOOL 16 GAUGE, GREEN",Wire,ft,green,wire primary sixteen gauge green,true
+PW14C1,Wire 14 ga · red,"PRIMARY WIRE GPT 100' SPOOL 14 GAUGE, RED",Wire,ft,red,wire primary fourteen gauge red,true
+PW14C2,Wire 14 ga · black,"PRIMARY WIRE GPT 100' SPOOL 14 GAUGE, BLACK",Wire,ft,black,wire primary fourteen gauge black,true
+PW14C6,Wire 14 ga · blue,"PRIMARY WIRE GPT 100' SPOOL 14 GAUGE, BLUE",Wire,ft,blue,wire primary fourteen gauge blue,true
+PW10C1,Wire 10 ga · red,"PRIMARY WIRE GPT 100' SPOOL 10 GAUGE, RED",Wire,ft,red,wire primary ten gauge red,true
+PW10C2,Wire 10 ga · black,"PRIMARY WIRE GPT 100' SPOOL 10 GAUGE, BLACK",Wire,ft,black,wire primary ten gauge black,true
+X14SBT,"Braided loom 1/4""","LOOM SPLIT BRAIDED SLEEVE 1/4"" 100' BLACK",Loom & Tape,ft,black,loom braided sleeve split quarter,true
+X38SBT,"Braided loom 3/8""","LOOM SPLIT BRAIDED SLEEVE 3/8"" 75' BLACK",Loom & Tape,ft,black,loom braided sleeve split three eighths,true
+X12SBT,"Braided loom 1/2""","LOOM SPLIT BRAIDED SLEEVE 1/2"" 75' BLACK",Loom & Tape,ft,black,loom braided sleeve split half,true
+XTESA51036,Tesa harness tape 19mm,TESA WIRE HARNESS TAPE 19MM X 25M PET (SMOOTH),Loom & Tape,roll,black,tesa tape harness cloth roll,true
+C14,"Cushion clamp 1/4""","CLAMP RUBBER CUSHIONED 1/4"" DIAMETER, 1/4"" STUD",Clamps & Hardware,each,gray,clamp cushion cushioned rubber adel loop quarter,true
+C12,"Cushion clamp 1/2""","CLAMP RUBBER CUSHIONED 1/2"" DIAMETER, 1/4"" STUD",Clamps & Hardware,each,gray,clamp cushion cushioned rubber adel loop half,true
+XC58,"Cushion clamp 5/8""","CLAMP RUBBER CUSHIONED 5/8"" DIAMETER, 1/4"" STUD",Clamps & Hardware,each,gray,clamp cushion cushioned rubber adel loop five eighths,true
+C1,"Cushion clamp 1""","CLAMP RUBBER CUSHIONED 1"" DIAMETER, 1/4"" STUD",Clamps & Hardware,each,gray,clamp cushion cushioned rubber adel loop one inch,true
+C138,"Cushion clamp 1-3/8""","CLAMP RUBBER CUSHIONED 1-3/8"" DIAMETER, 1/4"" STUD",Clamps & Hardware,each,gray,clamp cushion cushioned rubber adel loop one and three eighths,true
+X12X114T,"Tek screw #12 × 1-1/4""","TEK SCREW HEX WASHER HD #12 X 1-1/4""",Clamps & Hardware,each,gray,tek screw self tapping drilling number twelve,true
+14X1T,"Tek screw 1/4"" × 1""","TEK SCREW HEX WASHER HD 1/4"" X 1""",Clamps & Hardware,each,gray,tek screw self tapping drilling quarter,true
+14X1FW,"Fender washer 1/4"" × 1""","FENDER WASHER USS ZINC 1/4"" X 1""",Clamps & Hardware,each,gray,fender washer quarter,true
+FLH14,"Fuel line 1/4""","HOSE - FUEL LINE 1/4"" X 25'",Clamps & Hardware,ft,black,fuel line hose quarter,true
+XBF5.125,Butane (torch),BUTANE FUEL FOR TORCHES 9.12 OZ.,Shop Supplies,each,gray,butane torch fuel,false
+24PB,Metal parts box 24 comp,"PARTS BOX-METAL 24 COMP 18"" X 12"" X 3"", GREY",Shop Supplies,each,gray,parts box organizer,false
