@@ -1,0 +1,26 @@
+/* Job bar on a build, customer link card, dashboard. */
+.jobbar { padding: 12px 16px; }
+.linkish { background: none; border: 0; padding: 0; text-align: left; color: inherit; }
+.hwlist { background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.hwtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.hwtable td, .hwtable th { padding: 5px 6px; border-top: 1px solid var(--line-soft); text-align: left; }
+.hwtable th { color: var(--muted); font-size: 12px; font-weight: 600; border-top: 0; }
+.hwtable .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.sharelink { display: flex; gap: 8px; flex-wrap: wrap; }
+.sharelink .input { flex: 1 1 260px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.stat { font: inherit; text-align: left; cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 2px; }
+.stat .n { font: 700 40px/1 var(--display); color: var(--text); }
+.stat.hot .n { color: var(--orange); }
+.jobrow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; flex-wrap: wrap; }
+.jobrow:hover { background: var(--panel-2); }
+.jobrow .who { flex: 1 1 220px; min-width: 0; }
+.jobrow .who strong { display: block; }
+.dash-empty { padding: 16px; color: var(--muted); font-size: 14px; }
+@media (max-width: 760px) {
+  .jobbar .field { width: 100% !important; flex: 1 1 140px; }
+  .jobbar .stack[style] { margin-left: 0 !important; align-items: flex-start !important; }
+}
+.fieldlabel { font-size: 12px; color: var(--muted); font-weight: 600; }

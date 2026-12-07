@@ -3,6 +3,7 @@ import { cloud, deleteBuild, getSettings, listBuilds, listCatalog, newBuild, sav
 import { lineItems, money, totals } from '../lib/quote'
 import { vehicleText } from '../../shared/pipeline'
 import { go } from '../App'
+import { statusLabel, statusOf } from '../lib/share'
 
 export default function BuildsList() {
   const [builds, setBuilds] = useState(null)
@@ -65,8 +66,8 @@ export default function BuildsList() {
                   {cover ? <img src={cover} alt="" style={{ objectFit: 'cover' }} /> : null}
                 </span>
                 <div className="info">
-                  <div className="name">{b.customer.name || 'Unnamed customer'}</div>
-                  <div className="meta">{vehicleText(b.vehicle)} · {b.items.length + (b.custom?.length || 0)} items · updated {new Date(b.updatedAt).toLocaleDateString()}</div>
+                  <div className="name">{b.customer.name || 'Unnamed customer'} <span className="tag">{statusLabel(statusOf(b))}</span></div>
+                  <div className="meta">{vehicleText(b.vehicle)}{b.ro ? ` · RO ${b.ro}` : ''} · {b.items.length + (b.custom?.length || 0)} items · updated {new Date(b.updatedAt).toLocaleDateString()}</div>
                 </div>
                 {t && <span className="price">{money(t.total)}</span>}
                 <button type="button" className="btn small ghost danger" onClick={(e) => { e.stopPropagation(); remove(b) }}>Delete</button>

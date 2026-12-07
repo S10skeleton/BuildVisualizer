@@ -1,8 +1,9 @@
 import { ANGLES, vehicleText } from '../../shared/pipeline'
 import { money } from '../lib/quote'
 import { angleState } from '../lib/renderState'
+import ShareCard from './ShareCard'
 
-export default function StepQuote({ build, lines, totals: t, settings }) {
+export default function StepQuote({ build, lines, totals: t, settings, share, reloadShares, flush }) {
   const renderParts = lines.filter((l) => !l.custom)
   const approved = ANGLES.map((a) => ({ a, st: angleState(build, a.id, renderParts) }))
     .filter((x) => x.st?.approved)
@@ -24,6 +25,9 @@ export default function StepQuote({ build, lines, totals: t, settings }) {
         </div>
         <button type="button" className="btn primary" onClick={() => window.print()}>PRINT / SAVE PDF</button>
       </div>
+
+      <ShareCard build={build} lines={lines} totals={t} settings={settings} approved={approved} anyDemo={anyDemo}
+        share={share} reloadShares={reloadShares} flush={flush} />
 
       <div className="quote-scroll">
       <article className="quote">
