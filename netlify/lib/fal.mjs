@@ -65,9 +65,12 @@ export async function status({ status_url, response_url }, key, fetchImpl = fetc
   return json(200, { status: 'COMPLETED', images: (r.images || []).map((i) => ({ url: i.url, width: i.width, height: i.height })) })
 }
 
+// fal.ai's own message, labeled so nobody mistakes it for a Google error.
 function falError(d) {
   if (!d) return ''
-  if (typeof d.detail === 'string') return d.detail
-  if (Array.isArray(d.detail)) return d.detail.map((x) => x.msg || JSON.stringify(x)).join('; ')
-  return d.error || d.message || ''
+  let m = ''
+  if (typeof d.detail === 'string') m = d.detail
+  else if (Array.isArray(d.detail)) m = d.detail.map((x) => x.msg || JSON.stringify(x)).join('; ')
+  else m = d.error || d.message || ''
+  return m ? `fal.ai: ${m}` : ''
 }

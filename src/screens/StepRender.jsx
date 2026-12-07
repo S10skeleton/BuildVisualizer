@@ -88,6 +88,19 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
     }
   }
 
+  // A photo taken from the wrong spot gets the wrong parts. Move it to the slot it belongs in
+  // (swapping with whatever is there) and start that angle's renders over.
+  const movePhoto = (from, to) => mutate((b) => {
+    const photos = { ...b.photos }
+    const renders = { ...b.renders }
+    const a = photos[from]
+    const z = photos[to]
+    if (z) photos[from] = z; else delete photos[from]
+    photos[to] = a
+    delete renders[from]; delete renders[to]
+    return { ...b, photos, renders }
+  })
+
   const saveMark = (angle, tireMark) => mutate((b) => ({ ...b, photos: { ...b.photos, [angle]: { ...b.photos[angle], tireMark } } }))
 
   const pick = (angle, passId, i) => setPass(angle, passId, (p) => ({ ...p, picked: i }))
@@ -129,7 +142,15 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
         return (
           <section key={a.id} className="card stack">
             <div className="row spread">
-              <h3 className="h2">{a.label}</h3>
+              <div className="row" style={{ gap: 10 }}>
+                <h3 className="h2">{a.label}</h3>
+                <select className="input" style={{ width: 'auto', padding: '4px 8px', fontSize: 13 }} value="" disabled={busy}
+                  aria-label={`Move this photo to another angle`}
+                  onChange={(e) => e.target.value && movePhoto(a.id, e.target.value)}>
+                  <option value="">Wrong angle? Move to…</option>
+                  {ANGLES.filter((o) => o.id !== a.id).map((o) => <option key={o.id} value={o.id}>{o.label}{build.photos?.[o.id] ? ' (swap)' : ''}</option>)}
+                </select>
+              </div>
               <div className="row">
                 {st.final && (st.approved
                   ? <><span className="tag ok">✓ Approved for quote</span><button type="button" className="btn small ghost" onClick={() => approve(a.id, st.final, false)}>Un-approve</button></>
