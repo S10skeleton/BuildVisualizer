@@ -21,9 +21,12 @@ export default async (req) => {
     return json(503, { code: 'no_key', error: `${need} is not set on the server` })
   }
   if (provider === 'fal') {
-    const res = await submit(body.fal || {}, process.env.FAL_KEY)
+    const fal = body.fal || {}
+    const images = Array.isArray(body.images) ? body.images : []
+    const input = { ...(fal.input || {}), image_urls: images }
+    const res = await submit({ endpoint: fal.endpoint, input }, process.env.FAL_KEY)
     if (!res.ok) return res
-    return json(200, { provider: 'fal', model: body.fal.endpoint, ...(await res.json()) })
+    return json(200, { provider: 'fal', model: fal.endpoint, ...(await res.json()) })
   }
 
   const { job, error } = validateJob(body)

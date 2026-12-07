@@ -5,6 +5,8 @@ import { supabase } from './supabase'
 
 const POLL_MS = 3000
 const TIMEOUT_MS = 5 * 60 * 1000
+// A Gemini job may try two endpoints of up to 5 minutes each inside a 15-minute background function.
+const GEMINI_TIMEOUT_MS = 13 * 60 * 1000
 
 export class NoKeyError extends Error {}
 
@@ -70,7 +72,8 @@ export async function renderVariant({ settings, prompt, images, onStatus }) {
     prompt,
     images: imgs,
     gemini: { model: settings.geminiModelOverride?.trim() || gemini.id, aspect: await aspectOf(imgs[0]), imageSize: '2K' },
-    fal: { endpoint, input: model.input({ prompt, imageUrls: imgs.slice(0, model.maxRefs) }) },
+    // Photos travel once, in images; the server copies them into the fal.ai input if fal.ai runs the job.
+    fal: { endpoint, input: model.input({ prompt, imageUrls: [] }) },
   }, settings)
   const start = Date.now()
   for (;;) {
@@ -83,7 +86,8 @@ export async function renderVariant({ settings, prompt, images, onStatus }) {
       if (!s.images?.length) throw new Error(s.error || 'The model returned no image')
       return { url: await toDataUrl(s.images[0].url), model: job.model || model.id, demo: false }
     }
-    if (Date.now() - start > TIMEOUT_MS) throw new Error('Render timed out after 5 minutes')
+    const limit = job.provider === 'gemini' ? GEMINI_TIMEOUT_MS : TIMEOUT_MS
+    if (Date.now() - start > limit) throw new Error(`Render timed out after ${Math.round(limit / 60000)} minutes`)
   }
 }
 

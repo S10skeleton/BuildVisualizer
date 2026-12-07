@@ -9,7 +9,7 @@ import { json } from './fal.mjs'
 const API = 'https://generativelanguage.googleapis.com/v1beta'
 const MAX_IMAGES = 14
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
-const CALL_TIMEOUT_MS = 6 * 60 * 1000
+const CALL_TIMEOUT_MS = 5 * 60 * 1000 // two calls at most, inside the 15-minute background limit
 
 export const JOB_ID_RE = /^[a-f0-9-]{36}$/
 
