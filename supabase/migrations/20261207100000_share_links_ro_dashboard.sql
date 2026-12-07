@@ -19,7 +19,7 @@ create index if not exists bv_pick_lists_ro_upper on public.bv_pick_lists (upper
 
 -- Share links ----------------------------------------------------------------------------
 
-create table public.bv_shares (
+create table if not exists public.bv_shares (
   id uuid primary key default gen_random_uuid(),
   token text not null unique,
   build_id text not null references public.bv_builds (id) on delete cascade,
@@ -37,11 +37,12 @@ create table public.bv_shares (
   responder_name text,
   responder_note text
 );
-create index bv_shares_build on public.bv_shares (build_id, created_at desc);
-create index bv_shares_open on public.bv_shares (created_at desc) where status = 'pending' and revoked_at is null;
+create index if not exists bv_shares_build on public.bv_shares (build_id, created_at desc);
+create index if not exists bv_shares_open on public.bv_shares (created_at desc) where status = 'pending' and revoked_at is null;
 
 alter table public.bv_shares enable row level security;
 -- Advisors and admins can read links. Nobody writes the table directly; the functions below do.
+drop policy if exists "builders read shares" on public.bv_shares;
 create policy "builders read shares" on public.bv_shares for select to authenticated
   using ((select public.bv_can_build()));
 
