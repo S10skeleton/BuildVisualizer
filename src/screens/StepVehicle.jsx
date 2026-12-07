@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Field } from '../ui'
 import { PLATFORMS, checkVin, cleanVin, matchPlatforms, platformLabel } from '../../shared/vehicles'
 import { canScan, decodeVin, scanVinFromFile } from '../lib/vin'
+import { stockTireIn } from '../../shared/stance'
 
 export default function StepVehicle({ build, mutate }) {
   const setC = (k, v) => mutate((b) => ({ ...b, customer: { ...b.customer, [k]: v } }))
@@ -40,6 +41,9 @@ export default function StepVehicle({ build, mutate }) {
           <Field label="Trim"><input className="input" value={v.trim} onChange={(e) => setV('trim', e.target.value)} placeholder="Rubicon" /></Field>
         </div>
         <Field label="Paint color (helps the AI keep it right)"><input className="input" value={v.color} onChange={(e) => setV('color', e.target.value)} placeholder="Granite Crystal gray" /></Field>
+        <Field label={`Tires on it now (size or inches; blank = about ${stockTireIn({ ...v, stockTire: '' }).inches} in for this vehicle)`}>
+          <input className="input" value={v.stockTire || ''} onChange={(e) => setV('stockTire', e.target.value)} placeholder="285/70R17 or 33" />
+        </Field>
       </section>
     </div>
   )

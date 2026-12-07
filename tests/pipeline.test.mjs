@@ -31,11 +31,11 @@ test('prompt cites reference images in order and keeps specs', () => {
   })
   assert.deepEqual(images, ['data:base', 'data:tire'])
   assert.match(prompt, /red 2024 Jeep Wrangler, seen from the side profile view/)
-  assert.match(prompt, /3\.5 inches above stock/)
+  assert.match(prompt, /3\.5-inch suspension lift/)
   assert.match(prompt, /about 37 inches tall/)
   assert.match(prompt, /exactly like the product in image 2/)
   assert.match(prompt, /Match the real Method 701/)
-  assert.match(prompt, /Change nothing else/)
+  assert.match(prompt, /change nothing else/)
 })
 
 test('reference images are capped', () => {
@@ -43,4 +43,46 @@ test('reference images are capped', () => {
   const { images, prompt } = buildPassPrompt({ vehicle: {}, angle: 'front34', passId: 'front', parts: many, baseImage: 'b', maxRefs: 3 })
   assert.equal(images.length, 3)
   assert.equal((prompt.match(/Match the real/g) || []).length, 3)
+})
+
+import { liftInches, stanceLines, stanceMath, stockTireIn } from '../shared/stance.js'
+
+test('stock tire size: entered, trim, then platform', () => {
+  assert.equal(stockTireIn({ stockTire: '285/70R17' }).inches, 32.7)
+  assert.equal(stockTireIn({ stockTire: '33' }).inches, 33)
+  assert.equal(stockTireIn({ trim: 'Rubicon 392', platform: 'jl4' }).inches, 33)
+  assert.equal(stockTireIn({ platform: 'jl4' }).inches, 32)
+  assert.equal(stockTireIn({}).inches, 31.5)
+})
+
+test('lift height from specs or the part name', () => {
+  assert.equal(liftInches({ specs: { liftIn: 2.5 } }), 2.5)
+  assert.equal(liftInches({ name: 'Sport ST3 3.5" Suspension Lift' }), 3.5)
+  assert.equal(liftInches({ name: 'Leveling kit' }), 0)
+})
+
+test('stance math: 3.5in lift on 37s over stock 33s', () => {
+  const m = stanceMath({ vehicle: { trim: 'Rubicon', platform: 'jl4' }, parts: [lift, tires], mark: { x: 0.2, top: 0.6, bottom: 0.84 } })
+  assert.equal(m.bodyRise, 5.5)
+  assert.equal(m.gapChange, 1.5)
+  assert.equal(m.photo.tireNow, 24)
+  assert.equal(m.photo.tireNew, 26.9)
+  assert.equal(m.photo.bodyRise, 4)
+  const lines = stanceLines(m).join('\n')
+  assert.match(lines, /5\.5 inches taller/)
+  assert.match(lines, /26\.9% of the image height/)
+  assert.deepEqual(stanceLines(stanceMath({ vehicle: {}, parts: [wheels] })), [])
+})
+
+test('stance prompt: lift photo not attached, guide image is image 2, no "change nothing else"', () => {
+  const liftWithPhoto = { ...lift, image: 'data:kit' }
+  const { prompt, images } = buildPassPrompt({
+    vehicle: { platform: 'jl4' }, angle: 'side', passId: 'stance', parts: [liftWithPhoto, tires, wheels], baseImage: 'b',
+    mark: { x: 0.2, top: 0.6, bottom: 0.84 }, guideImage: 'g',
+  })
+  assert.deepEqual(images, ['b', 'g', 'data:tire'])
+  assert.match(prompt, /MOST IMPORTANT CHANGE: RIDE HEIGHT/)
+  assert.match(prompt, /Image 2 is a sizing guide/)
+  assert.match(prompt, /exactly like the product in image 3/)
+  assert.doesNotMatch(prompt, /^Change nothing else/m)
 })

@@ -4,6 +4,10 @@ import { getGeminiModel, getModel } from '../../shared/models'
 import { NoKeyError, demoVariant, refsLimit, renderVariant } from '../lib/render'
 import { angleState, keyOf, partsKey } from '../lib/renderState'
 import { go } from '../App'
+import Compare from '../Compare'
+import TireMark from './TireMark'
+import { stanceMath, stockTireIn } from '../../shared/stance'
+import { stanceGuide } from '../lib/stanceGuide'
 
 export default function StepRender({ build, mutate, getLatest, lines, settings, catalog }) {
   const [, force] = useState(0)
@@ -11,6 +15,7 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
   const [demoReason, setDemoReason] = useState('')
   const [zoom, setZoom] = useState(null)
   const [showPrompt, setShowPrompt] = useState(null)
+  const [marking, setMarking] = useState(null)
 
   const renderParts = lines.filter((l) => !l.custom)
   const falLabel = getModel(settings.modelId).label
@@ -33,8 +38,14 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
     if (!entry || entry.blocked) return false
     const key = `${angle}:${passId}`
     running.current.add(key); force((n) => n + 1)
+    const vehicle = getLatest().vehicle
+    const mark = getLatest().photos?.[angle]?.tireMark || null
+    let guideImage = null
+    if (passId === 'stance' && mark) {
+      try { guideImage = await stanceGuide(entry.base, mark, stanceMath({ vehicle, parts: entry.parts, mark })) } catch { guideImage = null }
+    }
     const { prompt, images } = buildPassPrompt({
-      vehicle: getLatest().vehicle, angle, passId, parts: entry.parts, baseImage: entry.base, maxRefs: refsLimit(settings),
+      vehicle, angle, passId, parts: entry.parts, baseImage: entry.base, maxRefs: refsLimit(settings), mark, guideImage,
     })
     setPass(angle, passId, () => ({
       status: 'running', variants: [], picked: 0, error: '', prompt,
@@ -76,6 +87,8 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
       if (!ok) return
     }
   }
+
+  const saveMark = (angle, tireMark) => mutate((b) => ({ ...b, photos: { ...b.photos, [angle]: { ...b.photos[angle], tireMark } } }))
 
   const pick = (angle, passId, i) => setPass(angle, passId, (p) => ({ ...p, picked: i }))
   const approve = (angle, final, yes) => mutate((b) => ({
@@ -124,6 +137,15 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
                 <button type="button" className="btn small" disabled={busy || !!st.final} onClick={() => runAll(a.id)}>Render all passes</button>
               </div>
             </div>
+            {st.passes.some((p) => p.pass.id === 'stance') && (
+              <div className="row sub">
+                {st.photo.tireMark
+                  ? <><span className="tag ok">Scale set</span> A tire is marked on this photo, so the stance pass asks for the real height change ({stanceMath({ vehicle: build.vehicle, parts: st.passes.find((p) => p.pass.id === 'stance').parts }).bodyRise} in taller).</>
+                  : <><span className="tag">Tip</span> Mark one tire on this photo so the lift renders at its real height.</>}
+                <button type="button" className="btn small ghost" onClick={() => setMarking(a.id)}>{st.photo.tireMark ? 'Re-mark tire' : 'Mark a tire'}</button>
+              </div>
+            )}
+            {st.final && <Compare before={st.photo.dataUrl} after={st.final} beforeLabel="Today" afterLabel="Build" onEnlarge={setZoom} />}
             <div className="render-row">
               <div className="stack" style={{ gap: 6 }}>
                 <div className="label">Original</div>
@@ -178,6 +200,10 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
         )
       })}
 
+      {marking && build.photos?.[marking] && (
+        <TireMark photo={build.photos[marking].dataUrl} stockTire={stockTireIn(build.vehicle).inches}
+          onSave={(m) => { saveMark(marking, m); setMarking(null) }} onClose={() => setMarking(null)} />
+      )}
       {zoom && <div className="lightbox" role="dialog" aria-label="Image preview" onClick={() => setZoom(null)}><img src={zoom} alt="" /></div>}
       {showPrompt && (
         <div className="modal-back" onClick={() => setShowPrompt(null)}>
