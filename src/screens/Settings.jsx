@@ -1,0 +1,67 @@
+import { useEffect, useState } from 'react'
+import { MODELS } from '../../shared/models'
+import { getSettings, saveSettings } from '../lib/db'
+import { Field } from '../ui'
+
+export default function Settings() {
+  const [s, setS] = useState(null)
+  const [saved, setSaved] = useState(false)
+  useEffect(() => { getSettings().then(setS) }, [])
+  if (!s) return <main className="page"><div className="spinner" /></main>
+
+  const set = (k, v) => { setS((x) => ({ ...x, [k]: v })); setSaved(false) }
+  const save = async () => { await saveSettings(s); setSaved(true) }
+  const model = MODELS.find((m) => m.id === s.modelId) || MODELS[0]
+
+  return (
+    <main className="page">
+      <div className="row spread">
+        <h1 className="h1">Settings</h1>
+        <div className="row">{saved && <span className="tag ok">Saved</span>}<button type="button" className="btn primary" onClick={save}>SAVE</button></div>
+      </div>
+      <div className="grid2">
+        <section className="card stack">
+          <h2 className="h2">Rendering</h2>
+          <Field label="AI model">
+            <select className="input" value={s.modelId} onChange={(e) => set('modelId', e.target.value)}>
+              {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+            </select>
+          </Field>
+          <div className="sub">{model.note}</div>
+          <Field label="Versions per pass (more = more choice, more cost)">
+            <select className="input" value={s.variants} onChange={(e) => set('variants', Number(e.target.value))}>
+              <option value={1}>1</option><option value={2}>2</option><option value={3}>3</option>
+            </select>
+          </Field>
+          <Field label="Shop passcode (must match APP_PASSCODE in Netlify)">
+            <input className="input" type="password" autoComplete="off" value={s.passcode} onChange={(e) => set('passcode', e.target.value)} />
+          </Field>
+          <details>
+            <summary className="sub" style={{ cursor: 'pointer' }}>Advanced: model endpoint</summary>
+            <div className="stack" style={{ marginTop: 10 }}>
+              <div className="sub">Only change this if fal.ai renames the model. Default: <code>{model.endpoint}</code></div>
+              <input className="input" placeholder={model.endpoint} value={s.endpointOverrides?.[model.id] || ''}
+                onChange={(e) => set('endpointOverrides', { ...s.endpointOverrides, [model.id]: e.target.value.trim() })} />
+            </div>
+          </details>
+        </section>
+        <section className="card stack">
+          <h2 className="h2">Pricing</h2>
+          <Field label="Shop labor rate ($/hr)"><input className="input" inputMode="decimal" value={s.laborRate} onChange={(e) => set('laborRate', Number(e.target.value) || 0)} /></Field>
+          <Field label="Sales tax %"><input className="input" inputMode="decimal" value={s.taxRate} onChange={(e) => set('taxRate', Number(e.target.value) || 0)} /></Field>
+          <label className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={s.taxParts} onChange={(e) => set('taxParts', e.target.checked)} /> Tax parts only (untick to tax labor too)</label>
+        </section>
+        <section className="card stack">
+          <h2 className="h2">Printout</h2>
+          <Field label="Shop name"><input className="input" value={s.shopName} onChange={(e) => set('shopName', e.target.value)} /></Field>
+          <Field label="Address"><input className="input" value={s.shopAddress} onChange={(e) => set('shopAddress', e.target.value)} /></Field>
+          <div className="grid2" style={{ gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <Field label="Phone"><input className="input" value={s.shopPhone} onChange={(e) => set('shopPhone', e.target.value)} /></Field>
+            <Field label="Email"><input className="input" value={s.shopEmail} onChange={(e) => set('shopEmail', e.target.value)} /></Field>
+          </div>
+          <Field label="Fine print"><textarea className="input" value={s.disclaimer} onChange={(e) => set('disclaimer', e.target.value)} /></Field>
+        </section>
+      </div>
+    </main>
+  )
+}

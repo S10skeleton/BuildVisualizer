@@ -1,0 +1,54 @@
+// Shared helpers for the render functions. The fal.ai key never leaves the server.
+import { ENDPOINT_RE } from '../../shared/models.js'
+
+const QUEUE = 'https://queue.fal.run/'
+
+export function json(status, body) {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+}
+
+// Returns an error Response, or null when the request may spend credit.
+export function guard(req, env = process.env) {
+  if (req.method !== 'POST') return json(405, { error: 'POST only' })
+  if (!env.FAL_KEY) return json(503, { code: 'no_key', error: 'FAL_KEY is not set on the server' })
+  if (!env.APP_PASSCODE) return json(503, { code: 'no_passcode', error: 'APP_PASSCODE is not set on the server, so renders are switched off' })
+  if (req.headers.get('x-shop-code') !== env.APP_PASSCODE) return json(401, { code: 'bad_passcode', error: 'Wrong shop passcode (Settings)' })
+  return null
+}
+
+export function isQueueUrl(u) {
+  return typeof u === 'string' && u.startsWith(QUEUE) && !u.includes('..') && !/[?#@\s]/.test(u.slice(QUEUE.length))
+}
+
+export async function submit({ endpoint, input }, key, fetchImpl = fetch) {
+  if (!ENDPOINT_RE.test(endpoint || '')) return json(400, { error: 'Unknown model endpoint' })
+  if (!input || typeof input.prompt !== 'string' || !Array.isArray(input.image_urls)) return json(400, { error: 'Missing prompt or images' })
+  const res = await fetchImpl(QUEUE + endpoint, {
+    method: 'POST',
+    headers: { Authorization: `Key ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) return json(502, { error: falError(data) || `fal.ai refused the job (${res.status})` })
+  return json(200, { request_id: data.request_id, status_url: data.status_url, response_url: data.response_url })
+}
+
+export async function status({ status_url, response_url }, key, fetchImpl = fetch) {
+  if (!isQueueUrl(status_url) || !isQueueUrl(response_url)) return json(400, { error: 'Bad job link' })
+  const headers = { Authorization: `Key ${key}` }
+  const sRes = await fetchImpl(status_url, { headers })
+  const s = await sRes.json().catch(() => ({}))
+  if (!sRes.ok) return json(502, { error: falError(s) || `fal.ai status error (${sRes.status})` })
+  if (s.status !== 'COMPLETED') return json(200, { status: s.status, queue_position: s.queue_position })
+  const rRes = await fetchImpl(response_url, { headers })
+  const r = await rRes.json().catch(() => ({}))
+  if (!rRes.ok) return json(200, { status: 'COMPLETED', images: [], error: falError(r) || `The model failed (${rRes.status})` })
+  return json(200, { status: 'COMPLETED', images: (r.images || []).map((i) => ({ url: i.url, width: i.width, height: i.height })) })
+}
+
+function falError(d) {
+  if (!d) return ''
+  if (typeof d.detail === 'string') return d.detail
+  if (Array.isArray(d.detail)) return d.detail.map((x) => x.msg || JSON.stringify(x)).join('; ')
+  return d.error || d.message || ''
+}

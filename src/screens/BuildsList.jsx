@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react'
+import { deleteBuild, getSettings, listBuilds, listCatalog, newBuild, saveBuild } from '../lib/db'
+import { lineItems, money, totals } from '../lib/quote'
+import { vehicleText } from '../../shared/pipeline'
+import { go } from '../App'
+
+export default function BuildsList() {
+  const [builds, setBuilds] = useState(null)
+  const [catalog, setCatalog] = useState([])
+  const [settings, setSettings] = useState(null)
+
+  const load = async () => {
+    const [b, c, s] = await Promise.all([listBuilds(), listCatalog(), getSettings()])
+    setBuilds(b); setCatalog(c); setSettings(s)
+  }
+  useEffect(() => { load() }, [])
+
+  const create = async () => {
+    const b = await saveBuild(newBuild())
+    go(`/build/${b.id}/vehicle`)
+  }
+  const remove = async (b) => {
+    if (!window.confirm(`Delete the build for ${b.customer.name || 'this customer'}? This can't be undone.`)) return
+    await deleteBuild(b.id)
+    load()
+  }
+
+  return (
+    <main className="page">
+      <div className="row spread">
+        <div>
+          <h1 className="h1">Builds</h1>
+          <div className="sub">Each build is one customer's vehicle, parts list, renders and quote.</div>
+        </div>
+        <button type="button" className="btn primary" onClick={create}>+ NEW BUILD</button>
+      </div>
+      <div className="banner">Demo mode: builds and catalog changes are saved in this browser only, until the shop database is connected.</div>
+      {builds && builds.length === 0 && (
+        <div className="card stack" style={{ alignItems: 'center', padding: 40 }}>
+          <div className="h2">No builds yet</div>
+          <div className="sub">Start one with the customer's vehicle and three photos.</div>
+          <button type="button" className="btn primary" onClick={create}>+ NEW BUILD</button>
+        </div>
+      )}
+      {builds && builds.length > 0 && (
+        <div className="list">
+          {builds.map((b) => {
+            const t = settings ? totals(lineItems(b, catalog), settings) : null
+            const cover = coverImage(b)
+            return (
+              <div key={b.id} className="part" style={{ cursor: 'pointer' }} onClick={() => go(`/build/${b.id}/vehicle`)}>
+                <span className="thumb" style={{ width: 96, height: 72, background: '#000' }}>
+                  {cover ? <img src={cover} alt="" style={{ objectFit: 'cover' }} /> : null}
+                </span>
+                <div className="info">
+                  <div className="name">{b.customer.name || 'Unnamed customer'}</div>
+                  <div className="meta">{vehicleText(b.vehicle)} · {b.items.length + (b.custom?.length || 0)} items · updated {new Date(b.updatedAt).toLocaleDateString()}</div>
+                </div>
+                {t && <span className="price">{money(t.total)}</span>}
+                <button type="button" className="btn small ghost danger" onClick={(e) => { e.stopPropagation(); remove(b) }}>Delete</button>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </main>
+  )
+}
+
+function coverImage(b) {
+  for (const angle of ['front34', 'side', 'rear34']) {
+    if (b.renders?.[angle]?.approved && b.renders[angle].final) return b.renders[angle].final
+  }
+  return b.photos?.front34?.dataUrl || b.photos?.side?.dataUrl || b.photos?.rear34?.dataUrl || null
+}
