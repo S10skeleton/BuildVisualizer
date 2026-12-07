@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { cloud, deleteBuild, getSettings, listBuilds, listCatalog, listTemplates, newBuild, saveBuild } from '../lib/db'
 import { applyTemplate } from '../lib/templates'
 import { lineItems, money, totals } from '../lib/quote'
-import { vehicleText } from '../../shared/pipeline'
+import { vehicleLabel } from '../../shared/pipeline'
 import { go } from '../App'
 import { statusLabel, statusOf } from '../lib/share'
 
@@ -30,12 +30,20 @@ export default function BuildsList() {
     return () => document.removeEventListener('visibilitychange', onShow)
   }, [])
 
+  const [busy, setBusy] = useState(false)
   const create = async (templateId) => {
-    let b = newBuild()
-    const t = templates.find((x) => x.id === templateId)
-    if (t) b = applyTemplate(b, t, catalog).build
-    b = await saveBuild(b)
-    go(`/build/${b.id}/vehicle`)
+    if (busy) return
+    setBusy(true); setErr('')
+    try {
+      let b = newBuild()
+      const t = templates.find((x) => x.id === templateId)
+      if (t) b = applyTemplate(b, t, catalog).build
+      b = await saveBuild(b)
+      go(`/build/${b.id}/vehicle`)
+    } catch (e) {
+      setErr(`Couldn't start a build: ${e.message}`)
+      setBusy(false)
+    }
   }
   const remove = async (b) => {
     if (!window.confirm(`Delete the build for ${b.customer.name || 'this customer'}? This can't be undone.`)) return
@@ -57,7 +65,7 @@ export default function BuildsList() {
               {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           )}
-          <button type="button" className="btn primary new-build" onClick={() => create()}>+ NEW BUILD</button>
+          <button type="button" className="btn primary new-build" disabled={busy} onClick={() => create()}>{busy ? 'STARTING…' : '+ NEW BUILD'}</button>
         </div>
       </div>
       {!cloud && <div className="banner">Demo mode: builds and catalog changes are saved in this browser only, until the shop database is connected.</div>}
@@ -81,7 +89,7 @@ export default function BuildsList() {
                 </span>
                 <div className="info">
                   <div className="name">{b.customer.name || 'Unnamed customer'} <span className="tag">{statusLabel(statusOf(b))}</span></div>
-                  <div className="meta">{vehicleText(b.vehicle)}{b.ro ? ` · RO ${b.ro}` : ''} · {b.items.length + (b.custom?.length || 0)} items · updated {new Date(b.updatedAt).toLocaleDateString()}</div>
+                  <div className="meta">{vehicleLabel(b.vehicle) || 'No vehicle yet'}{b.ro ? ` · RO ${b.ro}` : ''} · {b.items.length + (b.custom?.length || 0)} items · updated {new Date(b.updatedAt).toLocaleDateString()}</div>
                 </div>
                 {t && <span className="price">{money(t.total)}</span>}
                 <button type="button" className="btn small ghost danger" onClick={(e) => { e.stopPropagation(); remove(b) }}>Delete</button>

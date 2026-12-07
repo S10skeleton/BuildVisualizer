@@ -1,10 +1,10 @@
 // Shop dashboard: open builds, quotes waiting on the customer, recent approvals, and the
 // shop hardware techs pulled this week.
 import { useEffect, useState } from 'react'
-import { cloud, getSettings, listBuilds, listCatalog, listPickLists, listShares } from '../lib/db'
+import { cloud, getSettings, listBuilds, listCatalog, listPickLists, listShares, newBuild, saveBuild } from '../lib/db'
 import { lineItems, money, totals } from '../lib/quote'
 import { SHARE_LABELS, agoText, isOpenBuild, latestByBuild, partsUsed, shareState, statusLabel, statusOf } from '../lib/share'
-import { vehicleText } from '../../shared/pipeline'
+import { vehicleLabel } from '../../shared/pipeline'
 import { go } from '../App'
 import './jobs.css'
 
@@ -46,9 +46,12 @@ export default function Dashboard() {
 
   return (
     <main className="page">
-      <div>
-        <h1 className="h1">Dashboard</h1>
-        <div className="sub">Open jobs, quotes out with customers, and shop hardware pulled in the last 7 days.</div>
+      <div className="row spread">
+        <div>
+          <h1 className="h1">Dashboard</h1>
+          <div className="sub">Open jobs, quotes out with customers, and shop hardware pulled in the last 7 days.</div>
+        </div>
+        <NewBuildButton />
       </div>
       {!cloud && <div className="banner">Demo mode: customer links and tech hardware lists need the shop database.</div>}
 
@@ -143,10 +146,26 @@ function JobRow({ b, total, onOpen, children }) {
     <div className="jobrow" role="link" tabIndex={0} onClick={onOpen} onKeyDown={(e) => { if (e.key === 'Enter') onOpen() }}>
       <div className="who">
         <strong>{b.customer?.name || 'Unnamed customer'}</strong>
-        <span className="sub">{vehicleText(b.vehicle)}{b.ro ? ` · RO ${b.ro}` : ''}</span>
+        <span className="sub">{[vehicleLabel(b.vehicle) || 'No vehicle yet', b.ro && `RO ${b.ro}`].filter(Boolean).join(' · ')}</span>
       </div>
       <div className="row" style={{ gap: 8 }}>{children}</div>
       <span className="price">{money(total)}</span>
+    </div>
+  )
+}
+
+// The dashboard is the landing page, so a new build starts from here too.
+function NewBuildButton() {
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const start = async () => {
+    setBusy(true); setErr('')
+    try { const b = await saveBuild(newBuild()); go(`/build/${b.id}/vehicle`) } catch (e) { setErr(e.message); setBusy(false) }
+  }
+  return (
+    <div className="stack" style={{ gap: 4, alignItems: 'flex-end' }}>
+      <button type="button" className="btn primary new-build" disabled={busy} onClick={start}>{busy ? 'STARTING…' : '+ NEW BUILD'}</button>
+      {err && <div className="error">Couldn't start a build: {err}</div>}
     </div>
   )
 }

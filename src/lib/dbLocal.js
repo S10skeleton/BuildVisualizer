@@ -1,7 +1,7 @@
 // Demo-mode storage: everything lives in this browser's IndexedDB.
 import { SEED_CATALOG } from '../data/seedCatalog'
 import { SEED_TEMPLATES } from '../data/seedTemplates'
-import { DEFAULT_SETTINGS } from './common'
+import { withDefaults } from './common'
 
 const DB_NAME = 'build-visualizer'
 const STORES = ['builds', 'catalog', 'kv', 'templates']
@@ -59,7 +59,7 @@ export const savePart = (p) => put('catalog', p)
 
 export async function getSettings() {
   const row = await get('kv', 'settings')
-  return { ...DEFAULT_SETTINGS, ...(row?.value || {}) }
+  return withDefaults(row?.value || {})
 }
 export const saveSettings = (value) => put('kv', { key: 'settings', value })
 

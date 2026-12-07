@@ -148,6 +148,7 @@ table.cat td.num, table.cat th.num { text-align: right; }
 .parts-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 14px; align-items: start; }
 .parts-aside { position: sticky; top: 80px; }
 .steps .short { display: none; }
+.topnav nav .ns { display: none; }
 .build-total { text-align: right; }
 .next-bar { justify-content: flex-end; }
 .photo-actions .btn { cursor: pointer; }
@@ -168,8 +169,11 @@ table.cat td.num, table.cat th.num { text-align: right; }
   .topnav { padding: 6px 10px; gap: 6px 10px; flex-wrap: wrap; }
   .topnav img { height: 34px; }
   .topnav .brand { display: none; }
-  .topnav nav { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
-  .topnav nav a { padding: 10px 14px; white-space: nowrap; }
+  /* Every tab fits on a phone: equal columns, short labels. */
+  .topnav nav { order: 3; width: 100%; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+  .topnav nav a { padding: 10px 2px; white-space: nowrap; text-align: center; font-size: 14px; }
+  .topnav nav .nl { display: none; }
+  .topnav nav .ns { display: inline; }
   .topnav > .row { margin-left: auto; }
   .topnav > .row .sub { display: none; }
 
@@ -182,8 +186,9 @@ table.cat td.num, table.cat th.num { text-align: right; }
 
   .build-head { flex-wrap: nowrap; align-items: flex-start; }
   .build-total .price { font-size: 22px !important; }
-  .steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
-  .steps button { flex: none; padding: 10px 14px; }
+  /* All five steps fit on a phone: number on top, short name under it. */
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .steps button { flex-direction: column; gap: 3px; padding: 8px 2px; border-radius: 12px; font-size: 13px; min-width: 0; }
   .steps .long { display: none; }
   .steps .short { display: inline; }
   .next-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(10,10,11,0.94); border-top: 1px solid var(--line); }
@@ -197,6 +202,10 @@ table.cat td.num, table.cat th.num { text-align: right; }
   .part-pick .qty, .part-pick .add-btn { margin-left: auto; }
   .add-btn { min-width: 110px; }
   .list .part { min-height: 64px; }
+  .list .part.tpl { flex-wrap: wrap; }
+  .list .part.tpl .info { flex-basis: 100%; }
+  .list .part.tpl .price { margin-right: auto; }
+  table.cat { min-width: 720px; }
   .photo-slot { aspect-ratio: 16 / 10; }
   .modal-back { padding: 0; align-items: end; }
   .modal { border-radius: 16px 16px 0 0; max-height: 96vh; }

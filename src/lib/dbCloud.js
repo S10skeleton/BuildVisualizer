@@ -1,6 +1,6 @@
 // Shop database: Supabase tables + private bv-media bucket. Same API as dbLocal.
 import { SEED_CATALOG } from '../data/seedCatalog'
-import { DEFAULT_SETTINGS } from './common'
+import { withDefaults } from './common'
 import { supabase } from './supabase'
 import { collectStrings, mapStrings, refForDataUrl, rememberSigned, signedFor } from './media'
 
@@ -128,7 +128,7 @@ export async function getSettings() {
   const { data, error } = await supabase.from('bv_settings').select('value').eq('id', 1).maybeSingle()
   fail(error, 'Could not load settings')
   const local = JSON.parse(localStorage.getItem('bv-local-settings') || '{}')
-  return { ...DEFAULT_SETTINGS, ...(data?.value || {}), ...local }
+  return withDefaults({ ...(data?.value || {}), ...local })
 }
 export async function saveSettings(value) {
   // Per-computer choices stay on this computer; shop-wide ones go to the database (admins).
