@@ -1,7 +1,9 @@
 import { activePasses, partsForPass } from '../../shared/pipeline'
+import { canon } from './media'
 
 // Cheap fingerprint of an image string, to notice when a pass's input changed.
-export function keyOf(s) {
+export function keyOf(raw) {
+  const s = canon(raw)
   if (!s) return ''
   let h = 5381
   const step = Math.max(1, Math.floor(s.length / 4000))

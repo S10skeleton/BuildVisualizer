@@ -1,6 +1,7 @@
 import { getModel } from '../../shared/models'
 import { PASSES } from '../../shared/pipeline'
 import { loadImage, toDataUrl } from './image'
+import { supabase } from './supabase'
 
 const POLL_MS = 3000
 const TIMEOUT_MS = 5 * 60 * 1000
@@ -8,11 +9,16 @@ const TIMEOUT_MS = 5 * 60 * 1000
 export class NoKeyError extends Error {}
 
 async function call(path, body, settings) {
+  const headers = { 'Content-Type': 'application/json', 'x-shop-code': settings.passcode || '' }
+  if (supabase) {
+    const { data } = await supabase.auth.getSession()
+    if (data.session) headers.Authorization = `Bearer ${data.session.access_token}`
+  }
   let res
   try {
     res = await fetch(`/.netlify/functions/${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-shop-code': settings.passcode || '' },
+      headers,
       body: JSON.stringify(body),
     })
   } catch {

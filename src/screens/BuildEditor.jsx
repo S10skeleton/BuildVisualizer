@@ -24,25 +24,48 @@ export default function BuildEditor({ id, step }) {
   const [missing, setMissing] = useState(false)
   const ref = useRef(null)
   const saveQueue = useRef(Promise.resolve())
+  const timer = useRef(null)
+  const [saveErr, setSaveErr] = useState('')
+  const [loadErr, setLoadErr] = useState('')
 
   useEffect(() => {
     Promise.all([getBuild(id), listCatalog(), getSettings()]).then(([b, c, s]) => {
       if (!b) { setMissing(true); return }
       ref.current = b
       setBuild(b); setCatalog(c); setSettings(s)
-    })
+    }).catch((e) => setLoadErr(e.message))
   }, [id])
 
-  // Apply a change to the latest copy of the build and persist it in order.
+  const flush = useCallback(() => {
+    clearTimeout(timer.current)
+    timer.current = null
+    const snapshot = ref.current
+    if (!snapshot) return saveQueue.current
+    saveQueue.current = saveQueue.current
+      .then(() => saveBuild(snapshot))
+      .then(() => setSaveErr(''))
+      .catch((e) => setSaveErr(e.message))
+    return saveQueue.current
+  }, [])
+
+  useEffect(() => {
+    const onLeave = (e) => { if (timer.current) { flush(); e.preventDefault() } }
+    window.addEventListener('beforeunload', onLeave)
+    return () => { window.removeEventListener('beforeunload', onLeave); if (timer.current) flush() }
+  }, [flush])
+
+  // Apply a change to the latest copy of the build; save shortly after the last change.
   const mutate = useCallback((fn) => {
     const next = typeof fn === 'function' ? fn(ref.current) : { ...ref.current, ...fn }
     ref.current = next
     setBuild(next)
-    saveQueue.current = saveQueue.current.then(() => saveBuild(next)).catch((e) => console.error('save failed', e))
-  }, [])
+    clearTimeout(timer.current)
+    timer.current = setTimeout(flush, 700)
+  }, [flush])
   const getLatest = useCallback(() => ref.current, [])
 
-  if (missing) return <main className="page"><div className="h2">That build isn't in this browser.</div><a href="#/">Back to builds</a></main>
+  if (loadErr) return <main className="page"><div className="error">{loadErr}</div><a href="#/">Back to builds</a></main>
+  if (missing) return <main className="page"><div className="h2">That build doesn't exist anymore.</div><a href="#/">Back to builds</a></main>
   if (!build || !settings) return <main className="page"><div className="spinner" /></main>
 
   const lines = lineItems(build, catalog)
@@ -64,6 +87,7 @@ export default function BuildEditor({ id, step }) {
           <div className="sub">{lines.length} items · {t.hours.toFixed(1)} labor hrs</div>
         </div>
       </div>
+      {saveErr && <div className="error no-print">Not saved: {saveErr}. Your changes are still on screen; it will retry on the next change.</div>}
       <div className="steps no-print" role="tablist">
         {STEPS.map((s, i) => (
           <button key={s.id} type="button" role="tab" aria-selected={s.id === step}

@@ -1,24 +1,33 @@
 import { useEffect, useState } from 'react'
 import { MODELS } from '../../shared/models'
-import { getSettings, saveSettings } from '../lib/db'
+import { cloud, getSettings, saveSettings } from '../lib/db'
+import { canAdmin, useUser } from '../App'
 import { Field } from '../ui'
 
 export default function Settings() {
   const [s, setS] = useState(null)
   const [saved, setSaved] = useState(false)
+  const [err, setErr] = useState('')
+  const admin = canAdmin(useUser())
   useEffect(() => { getSettings().then(setS) }, [])
   if (!s) return <main className="page"><div className="spinner" /></main>
 
   const set = (k, v) => { setS((x) => ({ ...x, [k]: v })); setSaved(false) }
-  const save = async () => { await saveSettings(s); setSaved(true) }
+  const save = async () => {
+    setErr('')
+    try { await saveSettings(s); setSaved(true) } catch (e) { setErr(e.message) }
+  }
   const model = MODELS.find((m) => m.id === s.modelId) || MODELS[0]
 
   return (
     <main className="page">
       <div className="row spread">
         <h1 className="h1">Settings</h1>
-        <div className="row">{saved && <span className="tag ok">Saved</span>}<button type="button" className="btn primary" onClick={save}>SAVE</button></div>
+        <div className="row">{saved && <span className="tag ok">Saved</span>}{admin && <button type="button" className="btn primary" onClick={save}>SAVE</button>}</div>
       </div>
+      {err && <div className="error">{err}</div>}
+      {!admin && <div className="sub">Only admins can change settings.</div>}
+      <fieldset disabled={!admin} style={{ border: 0, padding: 0, margin: 0 }}>
       <div className="grid2">
         <section className="card stack">
           <h2 className="h2">Rendering</h2>
@@ -33,9 +42,11 @@ export default function Settings() {
               <option value={1}>1</option><option value={2}>2</option><option value={3}>3</option>
             </select>
           </Field>
-          <Field label="Shop passcode (must match APP_PASSCODE in Netlify)">
-            <input className="input" type="password" autoComplete="off" value={s.passcode} onChange={(e) => set('passcode', e.target.value)} />
-          </Field>
+          {!cloud && (
+            <Field label="Shop passcode (must match APP_PASSCODE in Netlify)">
+              <input className="input" type="password" autoComplete="off" value={s.passcode} onChange={(e) => set('passcode', e.target.value)} />
+            </Field>
+          )}
           <details>
             <summary className="sub" style={{ cursor: 'pointer' }}>Advanced: model endpoint</summary>
             <div className="stack" style={{ marginTop: 10 }}>
@@ -62,6 +73,7 @@ export default function Settings() {
           <Field label="Fine print"><textarea className="input" value={s.disclaimer} onChange={(e) => set('disclaimer', e.target.value)} /></Field>
         </section>
       </div>
+      </fieldset>
     </main>
   )
 }

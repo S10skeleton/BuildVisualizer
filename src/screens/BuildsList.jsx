@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { deleteBuild, getSettings, listBuilds, listCatalog, newBuild, saveBuild } from '../lib/db'
+import { cloud, deleteBuild, getSettings, listBuilds, listCatalog, newBuild, saveBuild } from '../lib/db'
 import { lineItems, money, totals } from '../lib/quote'
 import { vehicleText } from '../../shared/pipeline'
 import { go } from '../App'
@@ -9,9 +9,14 @@ export default function BuildsList() {
   const [catalog, setCatalog] = useState([])
   const [settings, setSettings] = useState(null)
 
+  const [err, setErr] = useState('')
   const load = async () => {
-    const [b, c, s] = await Promise.all([listBuilds(), listCatalog(), getSettings()])
-    setBuilds(b); setCatalog(c); setSettings(s)
+    try {
+      const [b, c, s] = await Promise.all([listBuilds(), listCatalog(), getSettings()])
+      setBuilds(b); setCatalog(c); setSettings(s)
+    } catch (e) {
+      setErr(e.message)
+    }
   }
   useEffect(() => { load() }, [])
 
@@ -34,7 +39,8 @@ export default function BuildsList() {
         </div>
         <button type="button" className="btn primary" onClick={create}>+ NEW BUILD</button>
       </div>
-      <div className="banner">Demo mode: builds and catalog changes are saved in this browser only, until the shop database is connected.</div>
+      {!cloud && <div className="banner">Demo mode: builds and catalog changes are saved in this browser only, until the shop database is connected.</div>}
+      {err && <div className="error">{err}</div>}
       {builds && builds.length === 0 && (
         <div className="card stack" style={{ alignItems: 'center', padding: 40 }}>
           <div className="h2">No builds yet</div>

@@ -1,5 +1,6 @@
 // Shared helpers for the render functions. The fal.ai key never leaves the server.
 import { ENDPOINT_RE } from '../../shared/models.js'
+import { SUPABASE_KEY, SUPABASE_URL } from '../../shared/config.js'
 
 const QUEUE = 'https://queue.fal.run/'
 
@@ -8,9 +9,23 @@ export function json(status, body) {
 }
 
 // Returns an error Response, or null when the request may spend credit.
-export function guard(req, env = process.env) {
+// With Supabase configured, the caller must be signed in and on the staff list.
+// Without it (demo deployments), a shared APP_PASSCODE is required instead.
+export async function guard(req, env = process.env, cfg = { url: SUPABASE_URL, key: SUPABASE_KEY }, fetchImpl = fetch) {
   if (req.method !== 'POST') return json(405, { error: 'POST only' })
   if (!env.FAL_KEY) return json(503, { code: 'no_key', error: 'FAL_KEY is not set on the server' })
+  if (cfg.url && cfg.key) {
+    const auth = req.headers.get('authorization') || ''
+    if (!/^Bearer [\w.-]+$/.test(auth)) return json(401, { code: 'signed_out', error: 'Sign in to render' })
+    const res = await fetchImpl(`${cfg.url}/rest/v1/rpc/bv_is_staff`, {
+      method: 'POST',
+      headers: { apikey: cfg.key, Authorization: auth, 'Content-Type': 'application/json' },
+      body: '{}',
+    })
+    if (!res.ok) return json(401, { code: 'signed_out', error: 'Your sign-in expired. Sign in again.' })
+    if ((await res.json()) !== true) return json(403, { code: 'not_staff', error: 'This account is not on the staff list' })
+    return null
+  }
   if (!env.APP_PASSCODE) return json(503, { code: 'no_passcode', error: 'APP_PASSCODE is not set on the server, so renders are switched off' })
   if (req.headers.get('x-shop-code') !== env.APP_PASSCODE) return json(401, { code: 'bad_passcode', error: 'Wrong shop passcode (Settings)' })
   return null

@@ -5,14 +5,19 @@ import { listCatalog, savePart, uid } from '../lib/db'
 import { fileToJpeg } from '../lib/image'
 import { money } from '../lib/quote'
 import { Field, Thumb } from '../ui'
+import { canAdmin, useUser } from '../App'
 
 export default function Catalog() {
   const [parts, setParts] = useState([])
   const [edit, setEdit] = useState(null)
-  const load = () => listCatalog().then(setParts)
+  const [err, setErr] = useState('')
+  const admin = canAdmin(useUser())
+  const load = () => listCatalog().then(setParts).catch((e) => setErr(e.message))
   useEffect(() => { load() }, [])
 
-  const save = async (p) => { await savePart(p); setEdit(null); load() }
+  const save = async (p) => {
+    try { await savePart(p); setEdit(null); load() } catch (e) { setErr(e.message); setEdit(null) }
+  }
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(parts, null, 2)], { type: 'application/json' })
@@ -40,12 +45,14 @@ export default function Catalog() {
           <h1 className="h1">Catalog</h1>
           <div className="sub">Parts the advisors can put on a build. Product photos make renders accurate; prices and labor drive the quote.</div>
         </div>
-        <div className="row">
+        {admin && <div className="row">
           <label className="btn">Import<input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => importJson(e.target.files?.[0])} /></label>
           <button type="button" className="btn" onClick={exportJson}>Export</button>
           <button type="button" className="btn primary" onClick={() => setEdit({ id: uid(), brand: '', name: '', sku: '', category: 'bumper_front', fitment: ['jl4'], price: 0, laborHrs: 0, qty: 1, specs: {}, renderHint: '', active: true })}>+ ADD PART</button>
-        </div>
+        </div>}
       </div>
+      {err && <div className="error">{err}</div>}
+      {!admin && <div className="sub">Only admins can change the catalog.</div>}
       <div className="banner">Sample prices are retail listings from Dec 2026 and labor hours are rough guesses. Replace them with the shop's numbers before quoting real customers.</div>
       <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
         <table className="cat">
@@ -60,7 +67,7 @@ export default function Catalog() {
                 <td className="num">{money(p.price)}</td>
                 <td className="num">{p.laborHrs}</td>
                 <td>{p.image ? <span className="tag ok">Yes</span> : <span className="tag warn">Missing</span>}</td>
-                <td><button type="button" className="btn small" onClick={() => setEdit(p)}>Edit</button></td>
+                <td>{admin && <button type="button" className="btn small" onClick={() => setEdit(p)}>Edit</button>}</td>
               </tr>
             ))}
           </tbody>

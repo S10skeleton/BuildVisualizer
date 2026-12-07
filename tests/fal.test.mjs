@@ -5,12 +5,26 @@ import { guard, isQueueUrl, status, submit } from '../netlify/lib/fal.mjs'
 const req = (headers = {}, method = 'POST') => new Request('https://x.test/f', { method, headers })
 const env = { FAL_KEY: 'k', APP_PASSCODE: 'pc' }
 
-test('guard', async () => {
-  assert.equal((await guard(req(), {}).json()).code, 'no_key')
-  assert.equal((await guard(req(), { FAL_KEY: 'k' }).json()).code, 'no_passcode')
-  assert.equal(guard(req({ 'x-shop-code': 'nope' }), env).status, 401)
-  assert.equal(guard(req({ 'x-shop-code': 'pc' }), env), null)
-  assert.equal(guard(req({}, 'GET'), env).status, 405)
+const noSb = { url: '', key: '' }
+test('guard: passcode mode', async () => {
+  assert.equal((await (await guard(req(), {}, noSb)).json()).code, 'no_key')
+  assert.equal((await (await guard(req(), { FAL_KEY: 'k' }, noSb)).json()).code, 'no_passcode')
+  assert.equal((await guard(req({ 'x-shop-code': 'nope' }), env, noSb)).status, 401)
+  assert.equal(await guard(req({ 'x-shop-code': 'pc' }), env, noSb), null)
+  assert.equal((await guard(req({}, 'GET'), env, noSb)).status, 405)
+})
+
+test('guard: supabase mode', async () => {
+  const sb = { url: 'https://sb.test', key: 'pk' }
+  const staff = (answer, ok = true) => async (url, init) => {
+    assert.equal(url, 'https://sb.test/rest/v1/rpc/bv_is_staff')
+    assert.equal(init.headers.apikey, 'pk')
+    return new Response(JSON.stringify(answer), { status: ok ? 200 : 401 })
+  }
+  assert.equal((await guard(req(), env, sb, staff(true))).status, 401)
+  assert.equal(await guard(req({ authorization: 'Bearer abc.def' }), env, sb, staff(true)), null)
+  assert.equal((await guard(req({ authorization: 'Bearer abc.def' }), env, sb, staff(false))).status, 403)
+  assert.equal((await guard(req({ authorization: 'Bearer abc.def' }), env, sb, staff({}, false))).status, 401)
 })
 
 test('queue url check', () => {
