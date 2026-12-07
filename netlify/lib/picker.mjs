@@ -83,11 +83,18 @@ export async function sendPickList(req, env = process.env, deps = {}) {
 
   const { subject, text, html } = buildEmail({ ro: body.ro.trim(), tech: body.tech.trim(), note: String(body.note || '').trim(), lines: snapshot })
   const fetchImpl = deps.fetchImpl || fetch
-  const res = await fetchImpl('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to, cc: cc.length ? cc : undefined, subject, html, text }),
-  })
+  let res
+  try {
+    res = await fetchImpl('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to, cc: cc.length ? cc : undefined, subject, html, text }),
+    })
+  } catch (e) {
+    // We can't tell whether the email went out, so don't invite a blind resend.
+    await mark('failed', null, `Email service unreachable: ${e?.message || e}`.slice(0, 500))
+    return json(502, { error: 'The list is saved, but the email service didn’t answer. Check Send history before sending it again.', id })
+  }
   const out = await res.json().catch(() => ({}))
   if (!res.ok) {
     await mark('failed', null, JSON.stringify(out).slice(0, 500))

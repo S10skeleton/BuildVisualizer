@@ -57,6 +57,16 @@ test('send: email failure is recorded', async () => {
   assert.equal(db.calls.at(-1).body.new_status, 'failed')
 })
 
+test('send: email service unreachable is recorded, not left pending', async () => {
+  const db = fakeDb()
+  const inner = db.deps.fetchImpl
+  db.deps.fetchImpl = async (url, init) => { if (url.startsWith('https://api.resend.com')) throw new Error('timeout'); return inner(url, init) }
+  const res = await sendPickList(post({ ro: '1', tech: 'A', lines: [{ part_number: 'HSC', qty: 1 }] }), { RESEND_API_KEY: 're_x' }, db.deps)
+  assert.equal(res.status, 502)
+  assert.match((await res.json()).error, /Send history/)
+  assert.equal(db.calls.at(-1).body.new_status, 'failed')
+})
+
 test('send: database refusal passes its message through', async () => {
   const fetchImpl = async () => new Response(JSON.stringify({ message: 'unknown parts: NOPE' }), { status: 400 })
   const res = await sendPickList(post({ ro: '1', tech: 'A', lines: [{ part_number: 'NOPE', qty: 1 }] }), {}, { cfg, fetchImpl })
