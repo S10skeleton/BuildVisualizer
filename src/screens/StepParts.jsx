@@ -4,9 +4,17 @@ import { money } from '../lib/quote'
 import { uid } from '../lib/db'
 import { Field, Qty, Thumb } from '../ui'
 
+// Parts this device added lately, newest first, so repeat favorites sit at the top.
+const RECENT_KEY = 'bv.recentParts'
+const loadRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]') } catch { return [] } }
+const pushRecent = (id) => {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...loadRecent().filter((x) => x !== id)].slice(0, 8))) } catch { /* storage off */ }
+}
+
 export default function StepParts({ build, mutate, catalog, lines, totals: t, settings }) {
   const [q, setQ] = useState('')
   const [showAll, setShowAll] = useState(false)
+  const [recent, setRecent] = useState(loadRecent)
   const platform = build.vehicle.platform
   const fits = (p) => showAll || platform === 'any' || p.fitment?.includes(platform) || p.fitment?.includes('any')
   const needle = q.trim().toLowerCase()
@@ -19,16 +27,26 @@ export default function StepParts({ build, mutate, catalog, lines, totals: t, se
     if (qty > 0) items.push({ partId: part.id, qty })
     return { ...b, items }
   })
+  const add = (part) => {
+    setQty(part, part.qty || 1)
+    pushRecent(part.id)
+    setRecent(loadRecent())
+  }
 
-  const groups = Object.keys(CATEGORIES)
-    .map((cat) => ({ cat, parts: visible.filter((p) => p.category === cat) }))
-    .filter((g) => g.parts.length)
+  const byId = Object.fromEntries(visible.map((p) => [p.id, p]))
+  const recentParts = needle ? [] : recent.map((rid) => byId[rid]).filter(Boolean)
+  const groups = [
+    ...(recentParts.length ? [{ cat: 'recent', label: 'Recently used', parts: recentParts }] : []),
+    ...Object.keys(CATEGORIES)
+      .map((cat) => ({ cat, label: CATEGORIES[cat].label, parts: visible.filter((p) => p.category === cat) }))
+      .filter((g) => g.parts.length),
+  ]
 
   return (
-    <div className="grid2" style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(300px, 2fr)', alignItems: 'start' }}>
+    <div className="parts-layout">
       <section className="stack">
-        <div className="row">
-          <input className="input grow" placeholder="Search brand, part or part number" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="row parts-search">
+          <input className="input grow" type="search" placeholder="Search brand, part or part number" value={q} onChange={(e) => setQ(e.target.value)} />
           <label className="row sub" style={{ gap: 6 }}>
             <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show parts for other vehicles
           </label>
@@ -36,12 +54,12 @@ export default function StepParts({ build, mutate, catalog, lines, totals: t, se
         {groups.length === 0 && <div className="card sub">No parts match. Add parts in Catalog, or tick "Show parts for other vehicles".</div>}
         {groups.map((g) => (
           <div key={g.cat} className="stack" style={{ gap: 6 }}>
-            <div className="label">{CATEGORIES[g.cat].label}</div>
+            <div className="label">{g.label}</div>
             <div className="list">
               {g.parts.map((p) => {
                 const qty = qtyOf(p.id)
                 return (
-                  <div key={p.id} className="part">
+                  <div key={p.id} className="part part-pick">
                     <Thumb src={p.image} label={p.brand} />
                     <div className="info">
                       <div className="name">{p.brand} {p.name}</div>
@@ -52,7 +70,7 @@ export default function StepParts({ build, mutate, catalog, lines, totals: t, se
                     </div>
                     {qty > 0
                       ? <Qty value={qty} label={p.name} onChange={(n) => setQty(p, Math.max(0, n))} />
-                      : <button type="button" className="btn small" onClick={() => setQty(p, p.qty || 1)}>Add{p.qty > 1 ? ` ×${p.qty}` : ''}</button>}
+                      : <button type="button" className="btn add-btn" onClick={() => add(p)}>Add{p.qty > 1 ? ` ×${p.qty}` : ''}</button>}
                   </div>
                 )
               })}
@@ -60,7 +78,7 @@ export default function StepParts({ build, mutate, catalog, lines, totals: t, se
           </div>
         ))}
       </section>
-      <aside className="stack" style={{ position: 'sticky', top: 80 }}>
+      <aside className="stack parts-aside">
         <div className="card stack">
           <h2 className="h2">This build</h2>
           {lines.length === 0 && <div className="sub">No parts yet.</div>}

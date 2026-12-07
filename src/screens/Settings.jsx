@@ -3,6 +3,7 @@ import { MODELS } from '../../shared/models'
 import { cloud, getSettings, saveSettings } from '../lib/db'
 import { canAdmin, useUser } from '../App'
 import { Field } from '../ui'
+import { fileToLogo } from '../lib/image'
 
 export default function Settings() {
   const [s, setS] = useState(null)
@@ -64,16 +65,50 @@ export default function Settings() {
         </section>
         <section className="card stack">
           <h2 className="h2">Printout</h2>
+          <div className="sub">These print on every quote.</div>
+          <LogoField s={s} set={set} />
           <Field label="Shop name"><input className="input" value={s.shopName} onChange={(e) => set('shopName', e.target.value)} /></Field>
           <Field label="Address"><input className="input" value={s.shopAddress} onChange={(e) => set('shopAddress', e.target.value)} /></Field>
           <div className="grid2" style={{ gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <Field label="Phone"><input className="input" value={s.shopPhone} onChange={(e) => set('shopPhone', e.target.value)} /></Field>
             <Field label="Email"><input className="input" value={s.shopEmail} onChange={(e) => set('shopEmail', e.target.value)} /></Field>
           </div>
+          <Field label="Website"><input className="input" value={s.shopWebsite} onChange={(e) => set('shopWebsite', e.target.value)} placeholder="3doffroad.com" /></Field>
           <Field label="Fine print"><textarea className="input" value={s.disclaimer} onChange={(e) => set('disclaimer', e.target.value)} /></Field>
+          <Field label="Terms & conditions (printed under the totals)">
+            <textarea className="input" style={{ height: 160 }} value={s.terms} onChange={(e) => set('terms', e.target.value)}
+              placeholder="Deposit, warranty, cancellation, storage fees…" />
+          </Field>
+          <label className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={s.signature !== false} onChange={(e) => set('signature', e.target.checked)} /> Print a customer signature and date line</label>
         </section>
       </div>
       </fieldset>
     </main>
+  )
+}
+
+function LogoField({ s, set }) {
+  const [err, setErr] = useState('')
+  const pick = async (file) => {
+    if (!file) return
+    setErr('')
+    try { set('logo', await fileToLogo(file)) } catch { setErr("Couldn't read that image. Use a PNG or JPG.") }
+  }
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      <span className="label">Logo</span>
+      <div className="row">
+        <span style={{ background: s.logoDark || !s.logo ? '#111' : '#fff', borderRadius: 8, padding: 6, display: 'inline-flex' }}>
+          <img src={s.logo || '/logo.png'} alt="Quote logo" style={{ height: 56, maxWidth: 180, objectFit: 'contain' }} />
+        </span>
+        <label className="btn small" style={{ cursor: 'pointer' }}>
+          {s.logo ? 'Replace' : 'Upload logo'}
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
+        {s.logo && <button type="button" className="btn small ghost" onClick={() => set('logo', '')}>Use default</button>}
+      </div>
+      {s.logo && <label className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={!!s.logoDark} onChange={(e) => set('logoDark', e.target.checked)} /> Light-colored logo: print it on a dark plate</label>}
+      {err && <div className="error">{err}</div>}
+    </div>
   )
 }
