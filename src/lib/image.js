@@ -50,3 +50,22 @@ export async function toDataUrl(url) {
     return url
   }
 }
+
+// Shop logo for the printed quote: PNG (keeps transparency), at most 600 px, small enough to
+// live in the settings row.
+export async function fileToLogo(file, maxSide = 600) {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await loadImage(url)
+    const w0 = img.naturalWidth || 600
+    const h0 = img.naturalHeight || 200
+    const scale = Math.min(1, maxSide / Math.max(w0, h0))
+    const c = document.createElement('canvas')
+    c.width = Math.round(w0 * scale)
+    c.height = Math.round(h0 * scale)
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+    return c.toDataURL('image/png')
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}

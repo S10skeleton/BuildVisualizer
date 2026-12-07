@@ -145,7 +145,8 @@ begin
   -- builds list show it without anyone opening the build first.
   if p_decision = 'approved' then
     update public.bv_builds
-       set data = data || jsonb_build_object('status', 'approved', 'updatedAt', (extract(epoch from now()) * 1000)::bigint),
+       set data = data || jsonb_build_object('status', 'approved', 'updatedAt', (extract(epoch from now()) * 1000)::bigint,
+                                       'rev', gen_random_uuid()::text),  -- open editors pick up the change
            updated_at = now()
      where id = r.build_id and coalesce(nullif(data->>'status', ''), 'quoting') = 'quoting';
   end if;

@@ -19,7 +19,13 @@ export default function BuildsList() {
       setErr(e.message)
     }
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    // Builds started on a phone show up here when you come back to this tab.
+    const onShow = () => { if (!document.hidden) load() }
+    document.addEventListener('visibilitychange', onShow)
+    return () => document.removeEventListener('visibilitychange', onShow)
+  }, [])
 
   const create = async () => {
     const b = await saveBuild(newBuild())
@@ -38,7 +44,7 @@ export default function BuildsList() {
           <h1 className="h1">Builds</h1>
           <div className="sub">Each build is one customer's vehicle, parts list, renders and quote.</div>
         </div>
-        <button type="button" className="btn primary" onClick={create}>+ NEW BUILD</button>
+        <button type="button" className="btn primary new-build" onClick={create}>+ NEW BUILD</button>
       </div>
       {!cloud && <div className="banner">Demo mode: builds and catalog changes are saved in this browser only, until the shop database is connected.</div>}
       {err && <div className="error">{err}</div>}
@@ -55,7 +61,7 @@ export default function BuildsList() {
             const t = settings ? totals(lineItems(b, catalog), settings) : null
             const cover = coverImage(b)
             return (
-              <div key={b.id} className="part" style={{ cursor: 'pointer' }} onClick={() => go(`/build/${b.id}/vehicle`)}>
+              <div key={b.id} className="part build-row" style={{ cursor: 'pointer' }} onClick={() => go(`/build/${b.id}/vehicle`)}>
                 <span className="thumb" style={{ width: 96, height: 72, background: '#000' }}>
                   {cover ? <img src={cover} alt="" style={{ objectFit: 'cover' }} /> : null}
                 </span>

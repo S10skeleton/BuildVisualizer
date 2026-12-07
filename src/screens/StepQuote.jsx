@@ -21,7 +21,7 @@ export default function StepQuote({ build, lines, totals: t, settings, share, re
           <div className="sub">Print it, or choose "Save as PDF" in the print window. Only approved renders appear.</div>
           {approved.length === 0 && <div className="sub"><span className="tag warn">No approved renders</span> The quote will print with the parts list only.</div>}
           {anyDemo && <div className="sub"><span className="tag warn">Demo renders</span> These are placeholders, not real renders. Don't hand this one to a customer.</div>}
-          {!settings.shopAddress && <div className="sub"><span className="tag">Tip</span> Add the shop address and phone in Settings.</div>}
+          {(!settings.shopAddress || !settings.terms) && <div className="sub"><span className="tag">Tip</span> Add the shop's logo, address and terms in Settings → Printout.</div>}
         </div>
         <button type="button" className="btn primary" onClick={() => window.print()}>PRINT / SAVE PDF</button>
       </div>
@@ -29,13 +29,14 @@ export default function StepQuote({ build, lines, totals: t, settings, share, re
       <ShareCard build={build} lines={lines} totals={t} settings={settings} approved={approved} anyDemo={anyDemo}
         share={share} reloadShares={reloadShares} flush={flush} />
 
+      <div className="quote-scroll">
       <article className="quote">
         <header className="qhead">
-          <img src="/logo.png" alt="" />
+          <img src={settings.logo || '/logo.png'} alt={settings.shopName} className={settings.logo && !settings.logoDark ? 'plain' : ''} />
           <div>
             <h1 className="qtitle">BUILD QUOTE</h1>
             <div>{settings.shopName}{settings.shopAddress ? ` · ${settings.shopAddress}` : ''}</div>
-            <div>{[settings.shopPhone, settings.shopEmail].filter(Boolean).join(' · ')}</div>
+            <div>{[settings.shopPhone, settings.shopEmail, settings.shopWebsite].filter(Boolean).join(' · ')}</div>
           </div>
           <div className="qmeta">
             <div><strong>Quote #{quoteNo}</strong></div>
@@ -93,7 +94,20 @@ export default function StepQuote({ build, lines, totals: t, settings, share, re
 
         {build.notes && <p style={{ marginTop: 12 }}><strong>Notes:</strong> {build.notes}</p>}
         <p className="fine">{settings.disclaimer}</p>
+        {settings.terms?.trim() && (
+          <section className="terms"><h3>TERMS &amp; CONDITIONS</h3>{settings.terms.trim()}</section>
+        )}
+        {settings.signature !== false && (
+          <div className="sign">
+            <div>Customer approval (signature)</div>
+            <div>Date</div>
+          </div>
+        )}
+        <div className="qfoot">
+          {[settings.shopName, settings.shopAddress, settings.shopPhone, settings.shopWebsite].filter(Boolean).join(' · ')}
+        </div>
       </article>
+      </div>
     </div>
   )
 }
