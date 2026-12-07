@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { ANGLES, buildPassPrompt } from '../../shared/pipeline'
 import { getGeminiModel, getModel } from '../../shared/models'
 import { NoKeyError, demoVariant, refsLimit, renderVariant } from '../lib/render'
-import { angleState, keyOf, partsKey } from '../lib/renderState'
+import { angleState, keyOf, passKey } from '../lib/renderState'
 import { go } from '../App'
 import Compare from '../Compare'
 import TireMark from './TireMark'
@@ -49,7 +49,7 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
     })
     setPass(angle, passId, () => ({
       status: 'running', variants: [], picked: 0, error: '', prompt,
-      baseKey: keyOf(entry.base), partsKey: partsKey(entry.parts), startedAt: Date.now(),
+      baseKey: keyOf(entry.base), partsKey: passKey(entry.parts, passId, mark), startedAt: Date.now(),
     }))
     const n = Math.max(1, Math.min(3, Number(settings.variants) || 1))
     const errors = []
@@ -168,7 +168,7 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
                         : <span className="tag">Waiting</span>}
                     </div>
                     <div className="sub">{p.parts.map((x) => `${x.brand} ${x.name}`).join(' · ')}</div>
-                    {p.stale && <div className="sub">The parts or an earlier pick changed since this ran.</div>}
+                    {p.stale && <div className="sub">The parts, the tire mark or an earlier pick changed since this ran.</div>}
                     {p.st?.error && <div className="error">{p.st.error}</div>}
                     {p.st?.variants?.length > 0 && (
                       <div className="variants">

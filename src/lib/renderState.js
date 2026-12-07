@@ -13,6 +13,14 @@ export function keyOf(raw) {
 
 export const partsKey = (parts) => parts.map((p) => p.id).sort().join(',')
 
+// What a pass's result depends on besides its base image. The stance pass also depends on the
+// tire marked for scale, so re-marking makes it out of date.
+export function passKey(parts, passId, mark) {
+  const k = partsKey(parts)
+  if (passId !== 'stance' || !mark) return k
+  return `${k}|${[mark.x, mark.top, mark.bottom].map((n) => Math.round(n * 1000)).join(',')}`
+}
+
 /**
  * Work out where one angle stands: each pass's base image, whether its saved result is
  * still valid for the current parts and earlier picks, and the final image if all passes are done.
@@ -27,7 +35,7 @@ export function angleState(build, angle, renderParts, runningIds = new Set()) {
     const parts = partsForPass(renderParts, pass.id, angle)
     const st = saved.passes?.[pass.id]
     const running = runningIds.has(`${angle}:${pass.id}`)
-    const stale = !!st && !running && st.status === 'done' && (st.baseKey !== keyOf(base) || st.partsKey !== partsKey(parts))
+    const stale = !!st && !running && st.status === 'done' && (st.baseKey !== keyOf(base) || st.partsKey !== passKey(parts, pass.id, photo.tireMark))
     const interrupted = st?.status === 'running' && !running
     const done = st?.status === 'done' && !stale && st.variants?.length > 0
     const entry = { pass, parts, st, base, running, stale, interrupted, done, blocked }
