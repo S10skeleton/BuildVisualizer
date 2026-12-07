@@ -143,7 +143,7 @@ export default function StepRender({ build, mutate, getLatest, lines, settings, 
           <section key={a.id} className="card stack">
             <div className="row spread">
               <div className="row" style={{ gap: 10 }}>
-                <h3 className="h2">{a.label}</h3>
+                <h3 className="h2">{ANGLES.findIndex((o) => o.id === a.id) + 1}. {a.label}</h3>
                 <select className="input" style={{ width: 'auto', padding: '4px 8px', fontSize: 13 }} value="" disabled={busy}
                   aria-label={`Move this photo to another angle`}
                   onChange={(e) => e.target.value && movePhoto(a.id, e.target.value)}>
