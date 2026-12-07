@@ -145,8 +145,31 @@ export async function me() {
   if (!session) { meCache = null; return null }
   if (meCache?.user_id === session.user.id) return meCache
   const { data } = await supabase.from('bv_staff').select('*').eq('user_id', session.user.id).maybeSingle()
-  meCache = data ? data : { user_id: session.user.id, email: session.user.email, role: null }
+  const metaName = (session.user.user_metadata?.name || '').trim()
+  meCache = data ? { ...data, name: (data.name || '').trim() || metaName } : { user_id: session.user.id, email: session.user.email, name: metaName, role: null }
   return meCache
+}
+/** The name shown for someone: their name, else the part of their email before the @. */
+export const displayName = (u) => (u?.name || '').trim() || (u?.email || '').split('@')[0] || ''
+/**
+ * Set the signed-in person's own name. It goes on their login (anyone can change their own),
+ * and on the staff list too where the database lets them (admins). The sign-in screen refreshes itself.
+ */
+export async function setMyName(name) {
+  const clean = name.trim().slice(0, 60)
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new Error('Sign in first')
+  await supabase.from('bv_staff').update({ name: clean }).eq('user_id', session.user.id)
+  const { error } = await supabase.auth.updateUser({ data: { name: clean } })
+  fail(error, 'Could not save your name')
+  clearMe()
+}
+/** Ask for a name and save it. Returns true when saved. */
+export async function askMyName(current = '') {
+  const name = window.prompt('Your name, as techs and advisors will see it:', current)
+  if (name == null || !name.trim()) return false
+  await setMyName(name)
+  return true
 }
 export const clearMe = () => { meCache = null }
 async function isAdmin() { return (await me())?.role === 'admin' }

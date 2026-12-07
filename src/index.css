@@ -20,6 +20,11 @@ a { color: var(--orange-2); }
 .topnav .brand { font: 700 22px var(--display); letter-spacing: 1.5px; }
 .topnav nav { display: flex; gap: 4px; margin-left: auto; }
 .topnav nav a { color: var(--text-2); text-decoration: none; padding: 8px 14px; border-radius: 10px; font-weight: 600; }
+.topnav-right { margin-left: 8px; }
+.linkbtn { border: 0; background: none; color: var(--orange); font-weight: 600; padding: 6px; cursor: pointer; }
+.topnav .me-name { color: var(--text-2); }
+.topnav .picker-shortcut { text-decoration: none; border-color: var(--orange); color: var(--orange); }
+.topnav .picker-shortcut.on { background: var(--orange); color: #111; }
 .topnav nav a.on { background: var(--panel); color: var(--text); box-shadow: inset 0 -2px 0 var(--orange); }
 
 .page { max-width: 1200px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
@@ -176,6 +181,7 @@ table.cat td.num, table.cat th.num { text-align: right; }
   .topnav nav .ns { display: inline; }
   .topnav > .row { margin-left: auto; }
   .topnav > .row .sub { display: none; }
+  .topnav > .row .me-name { display: none; }
 
   /* Bigger targets; 16px text stops iPhones zooming into fields. */
   .btn { min-height: 50px; font-size: 16px; }

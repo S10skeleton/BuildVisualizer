@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { cancelInvite, invite, listStaff, removeStaff, setStaff } from '../lib/dbCloud'
+import { cancelInvite, invite, listStaff, removeStaff, setMyName, setStaff } from '../lib/dbCloud'
 import { useUser } from '../App'
 import { Field } from '../ui'
 
@@ -45,8 +45,13 @@ export default function Staff() {
             <div key={s.user_id} className="part">
               <div className="info">
                 <div className="name">{s.name || s.email}{s.user_id === user?.user_id ? ' (you)' : ''}</div>
-                <div className="meta">{s.email}</div>
+                <div className="meta">{s.name ? s.email : 'No name yet: the Parts Picker shows the email instead'}</div>
               </div>
+              <button type="button" className="btn small" onClick={() => {
+                const name = window.prompt(`Name for ${s.email}:`, s.name || '')
+                if (name == null || !name.trim()) return
+                run(() => s.user_id === user?.user_id ? setMyName(name) : setStaff(s.user_id, { name: name.trim().slice(0, 60) }))
+              }}>{s.name ? 'Rename' : 'Add name'}</button>
               <select className="input" style={{ width: 130 }} value={s.role} disabled={s.user_id === user?.user_id}
                 onChange={(e) => run(() => setStaff(s.user_id, { role: e.target.value }))}>
                 <option value="tech">Tech</option><option value="advisor">Advisor</option><option value="admin">Admin</option>

@@ -8,16 +8,19 @@ import Drawer from './screens/Drawer'
 import Voice from './screens/Voice'
 import Review from './screens/Review'
 import Sent from './screens/Sent'
+import { askMyName, displayName } from '../lib/dbCloud'
 
 const EMPTY_DRAFT = { ro: '', lines: [], note: '' }
 
 // The tech-facing Parts Picker. Sign-in is Build Visualizer's: whoever is signed in is the
 // default tech, and a shared shop tablet can switch to any name on the shop's list.
 export default function PickerApp({ user, onSignOut, inApp = false }) {
-  const me = user?.name || user?.email?.split('@')[0] || ''
+  const me = displayName(user)
+  const emailName = user?.email?.split('@')[0] || ''
   const [catalog, setCatalog] = useState(cachedCatalog)
   const [catalogError, setCatalogError] = useState(null)
-  const [tech, setTech] = useState(() => load('tech', '') || me)
+  // A phone that remembered the email-name from before you set your real name switches to the real one.
+  const [tech, setTech] = useState(() => { const t = load('tech', ''); return !t || (t === emailName && me !== emailName) ? me : t })
   const [draft, setDraft] = useState(() => ({ ...EMPTY_DRAFT, ...load('draft', {}) }))
   const [recents, setRecents] = useState(() => load('recents', []))
   const [screen, setScreen] = useState('start')
@@ -85,7 +88,7 @@ export default function PickerApp({ user, onSignOut, inApp = false }) {
 
   if (screen === 'start') {
     return (
-      <Start user={user} me={me} tech={tech} ro={draft.ro} onSignOut={onSignOut}
+      <Start user={user} me={me} onName={() => askMyName(user?.name).catch((e) => window.alert(e.message))} tech={tech} ro={draft.ro} onSignOut={onSignOut}
         onTech={setTech}
         onRo={(ro) => setDraft((d) => ({ ...d, ro }))}
         onStart={() => setScreen('picker')} />
