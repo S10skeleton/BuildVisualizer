@@ -1,4 +1,4 @@
-// Shared helpers for the render functions. The fal.ai key never leaves the server.
+// Shared helpers for the render functions. The fal.ai and Gemini keys never leave the server.
 import { ENDPOINT_RE } from '../../shared/models.js'
 import { SUPABASE_KEY, SUPABASE_URL } from '../../shared/config.js'
 
@@ -13,7 +13,7 @@ export function json(status, body) {
 // Without it (demo deployments), a shared APP_PASSCODE is required instead.
 export async function guard(req, env = process.env, cfg = { url: SUPABASE_URL, key: SUPABASE_KEY }, fetchImpl = fetch) {
   if (req.method !== 'POST') return json(405, { error: 'POST only' })
-  if (!env.FAL_KEY) return json(503, { code: 'no_key', error: 'FAL_KEY is not set on the server' })
+  if (!env.FAL_KEY && !env.GEMINI_API_KEY) return json(503, { code: 'no_key', error: 'No render key is set on the server (GEMINI_API_KEY or FAL_KEY)' })
   if (cfg.url && cfg.key) {
     const auth = req.headers.get('authorization') || ''
     if (!/^Bearer [\w.-]+$/.test(auth)) return json(401, { code: 'signed_out', error: 'Sign in to render' })

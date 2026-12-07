@@ -1,4 +1,4 @@
-import { DEFAULT_MODEL } from '../../shared/models'
+import { DEFAULT_GEMINI_MODEL, DEFAULT_MODEL, DEFAULT_PROVIDER } from '../../shared/models'
 import { uid } from './ids'
 
 export function newBuild() {
@@ -12,7 +12,10 @@ export function newBuild() {
 }
 
 export const DEFAULT_SETTINGS = {
-  modelId: DEFAULT_MODEL,
+  provider: DEFAULT_PROVIDER, // 'auto' | 'gemini' | 'fal'
+  geminiModel: DEFAULT_GEMINI_MODEL,
+  geminiModelOverride: '',
+  modelId: DEFAULT_MODEL, // fal.ai model
   endpointOverrides: {},
   variants: 2,
   passcode: '',

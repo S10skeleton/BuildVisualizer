@@ -1,6 +1,61 @@
-// Image-edit models reachable through one fal.ai key.
-// Endpoint ids and price notes as listed on fal.ai, Oct 2026. If fal renames one,
+// Render services and their image-edit models.
+// Google Gemini is called directly with GEMINI_API_KEY; the fal.ai models go through one FAL_KEY.
+// Ids and prices as listed by Google and fal.ai, Dec 2026. If a provider renames a model,
 // change it in Settings > Advanced without a rebuild.
+
+export const PROVIDERS = [
+  { id: 'auto', label: 'Automatic (Google Gemini when its key is set, otherwise fal.ai)' },
+  { id: 'gemini', label: 'Google Gemini (direct)' },
+  { id: 'fal', label: 'fal.ai' },
+]
+export const DEFAULT_PROVIDER = 'auto'
+
+// Models on Google's Gemini API (generativelanguage.googleapis.com). None of them has a free tier:
+// the Google Cloud project behind the API key needs billing turned on.
+export const GEMINI_MODELS = [
+  {
+    id: 'gemini-nano-banana-2.1',
+    label: 'Nano Banana 2.1',
+    maxRefs: 10,
+    note: 'Default. Google’s current image model. About $0.05 per 2K image.',
+  },
+  {
+    id: 'gemini-3-pro-image',
+    label: 'Nano Banana Pro',
+    maxRefs: 6,
+    note: 'Slower and pricier (about $0.13 per image), best at hard edits. Takes at most 5 product photos.',
+  },
+  {
+    id: 'gemini-3.1-flash-image',
+    label: 'Nano Banana 2 (previous)',
+    maxRefs: 10,
+    note: 'Fallback if 2.1 misbehaves. About $0.10 per 2K image.',
+  },
+]
+export const DEFAULT_GEMINI_MODEL = GEMINI_MODELS[0].id
+export const GEMINI_MODEL_RE = /^[a-z0-9][a-z0-9.-]{2,80}$/
+
+export function getGeminiModel(id) {
+  return GEMINI_MODELS.find((m) => m.id === id) || GEMINI_MODELS[0]
+}
+
+// Aspect ratios Gemini accepts. Renders keep the shape of the customer's photo.
+export const GEMINI_ASPECTS = ['1:1', '3:2', '2:3', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9']
+
+export function nearestAspect(width, height) {
+  if (!(width > 0 && height > 0)) return null
+  const r = Math.log(width / height)
+  let best = null
+  let bestD = Infinity
+  for (const a of GEMINI_ASPECTS) {
+    const [w, h] = a.split(':').map(Number)
+    const d = Math.abs(Math.log(w / h) - r)
+    if (d < bestD) { best = a; bestD = d }
+  }
+  return best
+}
+
+// fal.ai models.
 
 export const MODELS = [
   {

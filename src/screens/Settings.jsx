@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MODELS } from '../../shared/models'
+import { GEMINI_MODELS, MODELS, PROVIDERS, getGeminiModel } from '../../shared/models'
 import { cloud, getSettings, saveSettings } from '../lib/db'
 import { canAdmin, useUser } from '../App'
 import { Field } from '../ui'
@@ -19,6 +19,10 @@ export default function Settings() {
     try { await saveSettings(s); setSaved(true) } catch (e) { setErr(e.message) }
   }
   const model = MODELS.find((m) => m.id === s.modelId) || MODELS[0]
+  const gem = getGeminiModel(s.geminiModel)
+  const provider = s.provider || 'auto'
+  const showGemini = provider !== 'fal'
+  const showFal = provider !== 'gemini'
 
   return (
     <main className="page">
@@ -32,12 +36,32 @@ export default function Settings() {
       <div className="grid2">
         <section className="card stack">
           <h2 className="h2">Rendering</h2>
-          <Field label="AI model">
-            <select className="input" value={s.modelId} onChange={(e) => set('modelId', e.target.value)}>
-              {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+          <Field label="Render service">
+            <select className="input" value={provider} onChange={(e) => set('provider', e.target.value)}>
+              {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
           </Field>
-          <div className="sub">{model.note}</div>
+          <div className="sub">Google needs <code>GEMINI_API_KEY</code> in Netlify; fal.ai needs <code>FAL_KEY</code>.</div>
+          {showGemini && (
+            <>
+              <Field label="Google model">
+                <select className="input" value={gem.id} onChange={(e) => set('geminiModel', e.target.value)}>
+                  {GEMINI_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+                </select>
+              </Field>
+              <div className="sub">{gem.note}</div>
+            </>
+          )}
+          {showFal && (
+            <>
+              <Field label={provider === 'auto' ? 'fal.ai model (used when there’s no Google key)' : 'fal.ai model'}>
+                <select className="input" value={s.modelId} onChange={(e) => set('modelId', e.target.value)}>
+                  {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+                </select>
+              </Field>
+              <div className="sub">{model.note}</div>
+            </>
+          )}
           <Field label="Versions per pass (more = more choice, more cost)">
             <select className="input" value={s.variants} onChange={(e) => set('variants', Number(e.target.value))}>
               <option value={1}>1</option><option value={2}>2</option><option value={3}>3</option>
@@ -49,11 +73,18 @@ export default function Settings() {
             </Field>
           )}
           <details>
-            <summary className="sub" style={{ cursor: 'pointer' }}>Advanced: model endpoint</summary>
+            <summary className="sub" style={{ cursor: 'pointer' }}>Advanced: model ids</summary>
             <div className="stack" style={{ marginTop: 10 }}>
-              <div className="sub">Only change this if fal.ai renames the model. Default: <code>{model.endpoint}</code></div>
-              <input className="input" placeholder={model.endpoint} value={s.endpointOverrides?.[model.id] || ''}
-                onChange={(e) => set('endpointOverrides', { ...s.endpointOverrides, [model.id]: e.target.value.trim() })} />
+              {showGemini && <>
+                <div className="sub">Only change this if Google renames the model. Default: <code>{gem.id}</code></div>
+                <input className="input" placeholder={gem.id} value={s.geminiModelOverride || ''}
+                  onChange={(e) => set('geminiModelOverride', e.target.value.trim())} />
+              </>}
+              {showFal && <>
+                <div className="sub">Only change this if fal.ai renames the model. Default: <code>{model.endpoint}</code></div>
+                <input className="input" placeholder={model.endpoint} value={s.endpointOverrides?.[model.id] || ''}
+                  onChange={(e) => set('endpointOverrides', { ...s.endpointOverrides, [model.id]: e.target.value.trim() })} />
+              </>}
             </div>
           </details>
         </section>
