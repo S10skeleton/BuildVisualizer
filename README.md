@@ -26,6 +26,22 @@ It used to be its own app (S10skeleton/PartsPicker); it now lives here under the
 - The aftermarket catalog for builds (`bv_parts`) is separate on purpose: different data (brands, prices, fitment, photos)
   and it will be fed by vendor data later.
 
+## VIN, fitment and templates
+
+- **VIN:** on Customer & vehicle, type the VIN (or, on Android Chrome, photograph the door-sticker barcode) and press
+  Decode. `netlify/functions/vin-decode` asks NHTSA's free vPIC service, fills year/make/model/trim and picks the
+  platform (`shared/vehicles.js`), which filters the parts list. The quote prints the VIN.
+- **Platforms:** JL/JK 2- and 4-door, Gladiator, Bronco 2/4-door, Tacoma and 4Runner gens, plus "Other". Parts list the
+  platforms they fit and can have a model-year range.
+- **Fitment check** (`shared/fitment.js`): rules of thumb shown on the Parts step and above the quote, never printed:
+  tire size vs lift (trim-aware), tire rim vs wheel size, winch vs winch-ready bumper, parts that need another part
+  (e.g. a lift with no shocks), two parts of a one-per-build type, wrong vehicle/year, and re-gear / spare tips.
+- **Add a part** (Catalog → + ADD PART) is a guided 7-step flow that won't save without a part number, product photo,
+  price, labor, fitment and an install description (`shared/partRules.js`). The catalog shows what older parts are missing.
+- **Templates:** saved packages (`bv_templates`, `supabase/migrations/20261207010000_templates_fitment.sql`). Start a new
+  build from one on the Builds page, add one to a build or save the current build as one on the Parts step, and
+  rename/delete them at the bottom of Catalog.
+
 ## How rendering works
 
 - The browser builds a prompt per pass (`shared/pipeline.js`) from the parts' specs and product photos.

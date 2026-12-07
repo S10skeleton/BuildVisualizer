@@ -102,6 +102,28 @@ export async function savePart(p) {
   fail(error, 'Could not save the part (admins only)')
 }
 
+// Build templates (packages). Advisors and admins can add and edit them.
+// The starter templates are inserted by the bv_templates migration. Until that migration
+// is applied, reads come back empty instead of failing.
+export async function listTemplates() {
+  const { data, error } = await supabase.from('bv_templates').select('data')
+  if (error) {
+    if (/bv_templates|does not exist|schema cache/i.test(error.message)) return []
+    fail(error, 'Could not load templates')
+  }
+  const rows = data.map((r) => r.data)
+  return rows.sort((a, b) => a.name.localeCompare(b.name))
+}
+export async function saveTemplate(t) {
+  const row = { ...t, updatedAt: Date.now() }
+  const { error } = await supabase.from('bv_templates').upsert({ id: t.id, data: row, updated_at: new Date().toISOString() })
+  fail(error, 'Could not save the template')
+}
+export async function deleteTemplate(id) {
+  const { error } = await supabase.from('bv_templates').delete().eq('id', id)
+  fail(error, 'Could not delete the template')
+}
+
 export async function getSettings() {
   const { data, error } = await supabase.from('bv_settings').select('value').eq('id', 1).maybeSingle()
   fail(error, 'Could not load settings')

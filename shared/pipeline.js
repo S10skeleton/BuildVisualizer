@@ -28,6 +28,8 @@ export const CATEGORIES = {
   tire_carrier: { label: 'Tire carrier', pass: 'sides', views: ['side', 'rear34'] },
   rack: { label: 'Roof rack', pass: 'top', views: ['front34', 'side', 'rear34'] },
   lights_roof: { label: 'Roof / windshield lights', pass: 'top', views: ['front34', 'side'] },
+  shocks: { label: 'Shocks / steering (not rendered)', pass: null, views: [] },
+  gears: { label: 'Gears / lockers / axles (not rendered)', pass: null, views: [] },
   other: { label: 'Other (not rendered)', pass: null, views: [] },
 }
 

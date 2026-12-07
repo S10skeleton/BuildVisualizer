@@ -3,16 +3,14 @@
 // for the shop's own pricing. Labor hours are rough estimates; set real ones in Catalog.
 // Product photos are left empty on purpose: add the shop's licensed/dealer images in Catalog.
 
-export const PLATFORMS = [
-  { id: 'jl4', label: 'Jeep Wrangler JL Unlimited 4-door (2018+)' },
-  { id: 'any', label: 'Other / not listed' },
-]
+export { PLATFORMS } from '../../shared/vehicles'
 
 export const SEED_CATALOG = [
   {
     id: 'tfx-1613000', sku: '1613000', brand: 'TeraFlex', name: 'Sport ST3 3.5" Suspension Lift (no shocks)',
     category: 'lift', fitment: ['jl4'], price: 1540.96, laborHrs: 8, qty: 1,
     specs: { liftIn: 3.5 },
+    needs: ['shocks'], needsNote: 'This TeraFlex kit ships without shocks. Add shocks for 3.5" of lift, or note that the customer is reusing theirs (not recommended).',
     renderHint: 'Raises the vehicle; the lift itself is mostly hidden, so show it through ride height and visible red-and-black TeraFlex coil springs behind the wheels if visible',
     sourceUrl: 'https://www.quadratec.com/products/teraflex-sport-st3-3.5-inch-suspension-lift-jeep-wrangler-unlimited-jl-4-door-3.6l-2.0l-1613000',
   },
@@ -32,7 +30,8 @@ export const SEED_CATALOG = [
   },
   {
     id: 'arb-3450450', sku: '3450450', brand: 'ARB', name: 'Classic Stubby Front Bumper',
-    category: 'bumper_front', fitment: ['jl4'], price: 895.95, laborHrs: 3, qty: 1,
+    category: 'bumper_front', fitment: ['jl4', 'jl2'], price: 895.95, laborHrs: 3, qty: 1,
+    specs: { winchMount: true },
     renderHint: 'Replaces the factory front bumper; short stubby steel bumper ending inside the tires, black textured powder coat, with a center winch mount',
     sourceUrl: 'https://www.quadratec.com/products/arb-deluxe-stubby-front-bumper-jeep-wrangler-jl',
   },
@@ -50,7 +49,7 @@ export const SEED_CATALOG = [
   },
   {
     id: 'rse-bd-ss-301-jl4', sku: 'BD-SS-301-JL4', brand: 'Rock Slide Engineering', name: 'Gen III Step Sliders (2024-25)',
-    category: 'sliders', fitment: ['jl4'], price: 2309.99, laborHrs: 2.5, qty: 1,
+    category: 'sliders', fitment: ['jl4'], years: { from: 2024 }, price: 2309.99, laborHrs: 2.5, qty: 1,
     renderHint: 'Black tubular rock sliders under both doors with a flat step; on the Gen III the step folds up flush when parked, show it folded up',
     sourceUrl: 'https://www.quadratec.com/products/rock-slide-engineering-gen-iii-step-sliders-wrangler-jl-unlimited-bd-dd-300-jl4-24-25-wrangler-jl-4-door-bd-ss-300-jl4',
   },
