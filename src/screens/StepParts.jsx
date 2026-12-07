@@ -38,7 +38,7 @@ export default function StepParts({ build, mutate, catalog, lines, totals: t, se
             <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show parts for other vehicles
           </label>
         </div>
-        <div className="sub">Showing parts for {build.vehicle.platform === 'any' ? 'any vehicle' : `a ${build.vehicle.year ? `${build.vehicle.year} ` : ''}${platformLabel(build.vehicle.platform)}`}.</div>
+        <div className="sub">{build.vehicle.platform === 'any' ? 'Showing universal parts only, because this vehicle isn\'t on the platform list.' : `Showing parts for a ${build.vehicle.year ? `${build.vehicle.year} ` : ''}${platformLabel(build.vehicle.platform)}.`}</div>
         {groups.length === 0 && <div className="card sub">No parts match. Add parts in Catalog, or tick "Show parts for other vehicles".</div>}
         {groups.map((g) => (
           <div key={g.cat} className="stack" style={{ gap: 6 }}>
@@ -131,7 +131,7 @@ function Templates({ build, mutate, catalog, settings }) {
   useEffect(() => { load() }, [])
 
   const platform = build.vehicle.platform
-  const shown = (list || []).filter((t) => !t.platforms?.length || platform === 'any' || t.platforms.includes(platform) || t.platforms.includes('any'))
+  const shown = (list || []).filter((t) => !t.platforms?.length || t.platforms.includes(platform) || t.platforms.includes('any'))
   const apply = () => {
     const t = shown.find((x) => x.id === pick)
     if (!t) return

@@ -41,5 +41,5 @@ test('part fitment with year ranges', () => {
   assert.equal(partFits(slider, { platform: 'jl4', year: '2021' }), false)
   assert.equal(partFits(slider, { platform: 'bronco4', year: '2024' }), false)
   assert.equal(partFits({ fitment: ['any'] }, { platform: 'bronco4' }), true)
-  assert.equal(partFits(slider, { platform: 'any' }), true)
+  assert.equal(partFits(slider, { platform: 'any' }), false) // unlisted vehicles only get universal parts
 })

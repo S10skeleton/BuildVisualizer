@@ -46,11 +46,11 @@ export function checkBuild({ vehicle = {}, parts = [] }) {
   const has = (c) => byCat(c).length > 0
 
   // 1. Parts listed for a different vehicle or model year.
-  if (vehicle.platform && vehicle.platform !== 'any') {
+  if (vehicle.platform) {
     for (const p of parts) {
       if (!partFits(p, vehicle)) {
         const yrs = p.years?.from || p.years?.to ? ` (${p.years.from || '…'}-${p.years.to || 'up'})` : ''
-        add('warn', `${label(p)} may not fit`, `It's listed for ${(p.fitment || []).map(platformLabel).join(', ') || 'no vehicles'}${yrs}, not this ${vehicle.year || ''} ${platformLabel(vehicle.platform)}. Confirm with the vendor.`, [p])
+        add('warn', `${label(p)} may not fit`, `It's listed for ${(p.fitment || []).map(platformLabel).join(', ') || 'no vehicles'}${yrs}, not this ${vehicle.platform === 'any' ? 'vehicle (not one of our listed platforms)' : `${vehicle.year || ''} ${platformLabel(vehicle.platform)}`}. Confirm with the vendor.`, [p])
       }
     }
   }

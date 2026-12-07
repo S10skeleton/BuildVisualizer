@@ -108,7 +108,8 @@ export function matchPlatforms(v = {}) {
 export function partFits(part, vehicle = {}) {
   const platform = vehicle.platform || 'any'
   const fit = part.fitment || []
-  const platformOk = fit.includes('any') || platform === 'any' || fit.includes(platform)
+  // An unlisted vehicle ('any') only gets universal parts.
+  const platformOk = fit.includes('any') || fit.includes(platform)
   if (!platformOk) return false
   const year = Number(vehicle.year)
   const from = Number(part.years?.from) || null
