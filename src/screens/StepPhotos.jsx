@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ANGLES } from '../../shared/pipeline'
 import { cloud } from '../lib/db'
 import { fileToJpeg } from '../lib/image'
-import { CameraIcon } from '../ui'
+import AngleIcon from '../AngleIcon'
 
 // Built for the phone in the shop lot: tap a slot, the camera opens, the photo saves to the
 // build right away. Open the same build on the computer and the photos are already there.
@@ -52,14 +52,14 @@ export default function StepPhotos({ build, mutate, saveNow }) {
         {err && <div className="error">{err}</div>}
       </div>
       <div className="grid3">
-        {ANGLES.map((a) => {
+        {ANGLES.map((a, ai) => {
           const photo = build.photos?.[a.id]
           const st = status[a.id]
           const busy = st === 'reading' || st === 'saving'
           return (
             <div key={a.id} className="card stack">
               <div className="row spread">
-                <strong>{a.label}</strong>
+                <strong style={{ fontSize: 18 }}>{ai + 1}. {a.label}</strong>
                 {busy ? <span className="tag orange"><span className="spinner" style={{ width: 12, height: 12, borderWidth: 2 }} />{st === 'reading' ? 'Processing' : 'Saving'}</span>
                   : st === 'failed' ? <span className="tag err">Not saved yet</span>
                   : photo ? <span className="tag ok">{st === 'saved' ? 'Saved ✓' : `${photo.width}×${photo.height}`}</span>
@@ -68,8 +68,8 @@ export default function StepPhotos({ build, mutate, saveNow }) {
               <label className="photo-slot" style={{ cursor: 'pointer' }}>
                 {photo ? <img src={photo.dataUrl} alt={`${a.label} photo`} /> : (
                   <span className="stack" style={{ alignItems: 'center' }}>
-                    <CameraIcon />
-                    <span className="sub">{busy ? 'Saving…' : 'Tap to take the photo'}</span>
+                    <AngleIcon angle={a.id} size={180} />
+                    <span className="sub">{busy ? 'Saving…' : `Tap to take the ${a.label} photo`}</span>
                   </span>
                 )}
                 <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={busy}

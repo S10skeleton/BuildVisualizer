@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { money } from '../lib/quote'
+import Compare from '../Compare'
 import './share.css'
 
 const DEAD = {
@@ -76,13 +77,19 @@ function Quote({ token, res, onAnswered }) {
         <section className="sq-renders">
           {s.renders.map((r) => (
             <figure key={r.label}>
-              <button type="button" onClick={() => setZoom(r.after)} aria-label={`Enlarge ${r.label}`}>
-                <img src={r.after} alt={`Your build, ${r.label}`} />
-              </button>
-              <span className="sq-mark">CONCEPT RENDERING</span>
+              {r.before ? (
+                <div className="sq-compare">
+                  <Compare before={r.before} after={r.after} beforeLabel="Today" afterLabel="Your build" mark="CONCEPT RENDERING" />
+                </div>
+              ) : <>
+                <button type="button" onClick={() => setZoom(r.after)} aria-label={`Enlarge ${r.label}`}>
+                  <img src={r.after} alt={`Your build, ${r.label}`} />
+                </button>
+                <span className="sq-mark">CONCEPT RENDERING</span>
+              </>}
               <figcaption>
                 Your build · {r.label}
-                {r.before && <button type="button" className="sq-linkbtn" onClick={() => setZoom(r.before)}>See it today</button>}
+                <button type="button" className="sq-linkbtn" onClick={() => setZoom(r.after)}>Enlarge</button>
               </figcaption>
             </figure>
           ))}

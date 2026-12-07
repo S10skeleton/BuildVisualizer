@@ -72,3 +72,5 @@ button, input, textarea { font: inherit; color: inherit; }
   .sq-card { border: 0; padding: 0; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.sq-compare { padding: 8px; color: #fff; }
+.sq-compare .cmp-modes button { border-color: #666; }

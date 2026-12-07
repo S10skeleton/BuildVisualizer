@@ -16,7 +16,8 @@ export default async (req) => {
     const img = await runGemini(job, process.env.GEMINI_API_KEY)
     result = { status: 'COMPLETED', mime: img.mime, data: img.data }
   } catch (e) {
-    result = { status: 'COMPLETED', error: e.name === 'TimeoutError' ? 'Google took too long to answer. Try again.' : e.message }
+    const msg = e.name === 'TimeoutError' ? 'Google took too long to answer. Try again.' : e.message
+    result = { status: 'COMPLETED', error: /^Google/.test(msg) ? msg : `Google: ${msg}` }
   }
   await store.setJSON(`out/${id}`, result)
 }
