@@ -10,3 +10,11 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Customer quote links: keep them out of search engines, and don't leak the link to other sites.
+[[headers]]
+  for = "/q/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"

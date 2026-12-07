@@ -61,3 +61,9 @@ export async function getSettings() {
   return { ...DEFAULT_SETTINGS, ...(row?.value || {}) }
 }
 export const saveSettings = (value) => put('kv', { key: 'settings', value })
+
+// Customer links and tech hardware lists live only in the shop database.
+export async function listShares() { return [] }
+export async function createShare() { throw new Error('Customer links need the shop database; this is demo mode.') }
+export async function revokeShare() {}
+export async function listPickLists() { return [] }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getBuild, getSettings, listCatalog, saveBuild } from '../lib/db'
+import { getBuild, getSettings, listCatalog, listShares, saveBuild } from '../lib/db'
+import { latestByBuild, statusOf } from '../lib/share'
 import { lineItems, money, totals } from '../lib/quote'
 import { vehicleText } from '../../shared/pipeline'
 import { go } from '../App'
@@ -8,6 +9,7 @@ import StepPhotos from './StepPhotos'
 import StepParts from './StepParts'
 import StepRender from './StepRender'
 import StepQuote from './StepQuote'
+import JobBar from './JobBar'
 
 const STEPS = [
   { id: 'vehicle', label: 'Customer & vehicle' },
@@ -27,6 +29,7 @@ export default function BuildEditor({ id, step }) {
   const timer = useRef(null)
   const [saveErr, setSaveErr] = useState('')
   const [loadErr, setLoadErr] = useState('')
+  const [share, setShare] = useState(null)  // newest customer link for this build
 
   useEffect(() => {
     Promise.all([getBuild(id), listCatalog(), getSettings()]).then(([b, c, s]) => {
@@ -64,6 +67,17 @@ export default function BuildEditor({ id, step }) {
   }, [flush])
   const getLatest = useCallback(() => ref.current, [])
 
+  const reloadShares = useCallback(async () => {
+    const latest = latestByBuild(await listShares({ buildId: id })).get(id) || null
+    setShare(latest)
+    // The customer approved online: move the job along, once.
+    if (latest?.status === 'approved' && ref.current && statusOf(ref.current) === 'quoting') {
+      mutate((b) => ({ ...b, status: 'approved' }))
+    }
+  }, [id, mutate])
+  const loaded = !!build
+  useEffect(() => { if (loaded) reloadShares().catch(() => {}) }, [reloadShares, loaded])
+
   if (loadErr) return <main className="page"><div className="error">{loadErr}</div><a href="#/">Back to builds</a></main>
   if (missing) return <main className="page"><div className="h2">That build doesn't exist anymore.</div><a href="#/">Back to builds</a></main>
   if (!build || !settings) return <main className="page"><div className="spinner" /></main>
@@ -71,7 +85,7 @@ export default function BuildEditor({ id, step }) {
   const lines = lineItems(build, catalog)
   const t = totals(lines, settings)
   const idx = STEPS.findIndex((s) => s.id === step)
-  const props = { build, mutate, getLatest, catalog, settings, lines, totals: t }
+  const props = { build, mutate, getLatest, catalog, settings, lines, totals: t, share, reloadShares, flush }
 
   return (
     <main className="page">
@@ -88,6 +102,7 @@ export default function BuildEditor({ id, step }) {
         </div>
       </div>
       {saveErr && <div className="error no-print">Not saved: {saveErr}. Your changes are still on screen; it will retry on the next change.</div>}
+      <JobBar build={build} mutate={mutate} share={share} />
       <div className="steps no-print" role="tablist">
         {STEPS.map((s, i) => (
           <button key={s.id} type="button" role="tab" aria-selected={s.id === step}
