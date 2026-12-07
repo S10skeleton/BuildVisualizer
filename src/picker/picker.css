@@ -92,3 +92,19 @@
 .pp .label { font-weight: 400; }
 .pp .thumb { color: inherit; font: inherit; }
 .pp.in-app .screen { min-height: calc(100dvh - 61px); }
+
+/* Glove-friendly: bigger targets and more space between them. */
+.pp .stepper { gap: 8px; }
+.pp .stepper button { width: 56px; height: 56px; border-radius: 12px; font-size: 28px; }
+.pp .stepper .qty { min-width: 38px; font-size: 24px; }
+.pp .part-row { min-height: 76px; padding: 10px 12px; }
+.pp .recent-row .dot { width: 14px; height: 14px; border-radius: 7px; }
+.pp .tile { min-height: 84px; padding: 12px; }
+.pp .tile .name { font-size: 15px; }
+.pp .icon-btn { width: 56px; height: 56px; }
+.pp .chip { min-height: 52px; }
+@media (max-width: 380px) {
+  .pp .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pp .stepper button { width: 50px; height: 50px; }
+}
+.pp.in-app .screen { min-height: calc(100dvh - 110px); }

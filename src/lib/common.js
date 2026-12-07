@@ -23,5 +23,10 @@ export const DEFAULT_SETTINGS = {
   shopAddress: '',
   shopPhone: '',
   shopEmail: '',
+  shopWebsite: '',
+  logo: '', // data URL uploaded in Settings; blank = the built-in 3D Offroad logo
+  logoDark: true, // logo is light-colored and needs a dark plate behind it on white paper
+  terms: '',
+  signature: true,
   disclaimer: 'Renderings are concept images made from your vehicle photos to show the planned build. Final appearance, fitment and stance may vary. Prices are estimates valid for 30 days and do not include taxes or fees unless shown.',
 }

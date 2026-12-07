@@ -21,7 +21,13 @@ export default function BuildsList() {
     }
     listTemplates().then(setTemplates).catch(() => {})
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    // Builds started on a phone show up here when you come back to this tab.
+    const onShow = () => { if (!document.hidden) load() }
+    document.addEventListener('visibilitychange', onShow)
+    return () => document.removeEventListener('visibilitychange', onShow)
+  }, [])
 
   const create = async (templateId) => {
     let b = newBuild()
@@ -50,7 +56,7 @@ export default function BuildsList() {
               {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           )}
-          <button type="button" className="btn primary" onClick={() => create()}>+ NEW BUILD</button>
+          <button type="button" className="btn primary new-build" onClick={() => create()}>+ NEW BUILD</button>
         </div>
       </div>
       {!cloud && <div className="banner">Demo mode: builds and catalog changes are saved in this browser only, until the shop database is connected.</div>}
@@ -68,7 +74,7 @@ export default function BuildsList() {
             const t = settings ? totals(lineItems(b, catalog), settings) : null
             const cover = coverImage(b)
             return (
-              <div key={b.id} className="part" style={{ cursor: 'pointer' }} onClick={() => go(`/build/${b.id}/vehicle`)}>
+              <div key={b.id} className="part build-row" style={{ cursor: 'pointer' }} onClick={() => go(`/build/${b.id}/vehicle`)}>
                 <span className="thumb" style={{ width: 96, height: 72, background: '#000' }}>
                   {cover ? <img src={cover} alt="" style={{ objectFit: 'cover' }} /> : null}
                 </span>
