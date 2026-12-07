@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getBuild, getSettings, listCatalog, saveBuild } from '../lib/db'
+import { getBuild, getSettings, listCatalog, saveBuild, uid } from '../lib/db'
 import { lineItems, money, totals } from '../lib/quote'
 import { vehicleText } from '../../shared/pipeline'
 import { go } from '../App'
@@ -27,15 +27,16 @@ export default function BuildEditor({ id, step }) {
   const timer = useRef(null)
   const [saveErr, setSaveErr] = useState('')
   const [loadErr, setLoadErr] = useState('')
-  // Newest save this screen knows about (its own or one it loaded). A newer one came from another device.
-  const known = useRef(0)
+  // Every save gets a random revision id. A revision this screen didn't write or load came from
+  // another device. (Not timestamps: a phone's clock can be behind the computer's.)
+  const seenRevs = useRef(new Set())
   const saving = useRef(0)
 
   useEffect(() => {
     Promise.all([getBuild(id), listCatalog(), getSettings()]).then(([b, c, s]) => {
       if (!b) { setMissing(true); return }
       ref.current = b
-      known.current = b.updatedAt || 0
+      seenRevs.current.add(b.rev)
       setBuild(b); setCatalog(c); setSettings(s)
     }).catch((e) => setLoadErr(e.message))
   }, [id])
@@ -43,12 +44,13 @@ export default function BuildEditor({ id, step }) {
   const flush = useCallback(() => {
     clearTimeout(timer.current)
     timer.current = null
-    const snapshot = ref.current
-    if (!snapshot) return saveQueue.current
+    if (!ref.current) return saveQueue.current
+    const snapshot = { ...ref.current, rev: uid() }
+    seenRevs.current.add(snapshot.rev)
     saving.current += 1
     saveQueue.current = saveQueue.current
       .then(() => saveBuild(snapshot))
-      .then((saved) => { known.current = Math.max(known.current, saved?.updatedAt || 0); setSaveErr(''); return true })
+      .then(() => { setSaveErr(''); return true })
       .catch((e) => { setSaveErr(e.message); return false })
       .finally(() => { saving.current -= 1 })
     return saveQueue.current
@@ -65,8 +67,8 @@ export default function BuildEditor({ id, step }) {
       const before = ref.current
       try {
         const remote = await getBuild(id)
-        if (remote && (remote.updatedAt || 0) > known.current && ref.current === before && !timer.current && !saving.current) {
-          known.current = remote.updatedAt
+        if (remote?.rev && !seenRevs.current.has(remote.rev) && ref.current === before && !timer.current && !saving.current) {
+          seenRevs.current.add(remote.rev)
           ref.current = remote
           setBuild(remote)
         }
