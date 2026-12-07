@@ -4,7 +4,7 @@ import { Icon } from '../components/ui'
 import { useSpeech } from '../lib/useSpeech'
 import { normalize } from '../lib/voiceMatch'
 
-export default function Start({ user, me, tech, ro, onSignOut, onTech, onRo, onStart }) {
+export default function Start({ user, me, onName, tech, ro, onSignOut, onTech, onRo, onStart }) {
   const [techs, setTechs] = useState(null)
   const [techError, setTechError] = useState(null)
   const [switching, setSwitching] = useState(!tech)
@@ -72,7 +72,8 @@ export default function Start({ user, me, tech, ro, onSignOut, onTech, onRo, onS
           <button type="button" className="btn-primary" disabled={!tech || !ro} onClick={onStart}>START PICKING</button>
           {user ? (
             <div className="row" style={{ justifyContent: 'center', gap: 6 }}>
-              <span className="sub">Signed in as {user.email}</span>
+              <span className="sub" title={user.email}>Signed in as {me || user.email}</span>
+              {onName && <button type="button" className="linkbtn" onClick={onName}>{user.name ? 'Change name' : 'Add your name'}</button>}
               {onSignOut && <button type="button" className="linkbtn" onClick={onSignOut}>Sign out</button>}
             </div>
           ) : demoMode && <div className="sub" style={{ textAlign: 'center' }}>Demo mode · lists are saved on this device</div>}

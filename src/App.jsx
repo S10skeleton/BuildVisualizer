@@ -7,6 +7,7 @@ import Settings from './screens/Settings'
 import Staff from './screens/Staff'
 import { AuthGate } from './screens/Auth'
 import { cloud, supabase } from './lib/supabase'
+import { askMyName, displayName } from './lib/dbCloud'
 
 // The Parts Picker (tech app + shop hardware admin) loads only when opened.
 const PickerApp = lazy(() => import('./picker/PickerApp'))
@@ -60,7 +61,7 @@ function Main({ user }) {
   else if (section === 'staff' && cloud && admin) screen = <Staff />
   else screen = <BuildsList />
 
-  const tab = section === 'build' ? 'builds' : section === 'picker' ? 'shop-parts' : section
+  const tab = section === 'build' ? 'builds' : section === 'picker' ? 'picker' : section
   return (
     <UserContext.Provider value={user}>
       <header className="topnav">
@@ -74,12 +75,16 @@ function Main({ user }) {
           <a href="#/settings" className={tab === 'settings' ? 'on' : ''}>Settings</a>
           {cloud && admin && <a href="#/staff" className={tab === 'staff' ? 'on' : ''}>Staff</a>}
         </nav>
-        {cloud && user && (
-          <div className="row" style={{ gap: 8 }}>
-            <span className="sub" title={user.email}>{user.name || user.email}{user.role === 'admin' ? ' · admin' : ''}</span>
+        <div className="row topnav-right" style={{ gap: 8 }}>
+          <a href="#/picker" className={`btn small picker-shortcut${section === 'picker' ? ' on' : ''}`} title="Open the Parts Picker">Parts Picker</a>
+          {cloud && user && <>
+            <button type="button" className="linkbtn sub me-name" title={`${user.email} · click to change your name`}
+              onClick={() => askMyName(user.name).catch((e) => window.alert(e.message))}>
+              {user.name ? displayName(user) : 'Add your name'}{user.role === 'admin' ? ' · admin' : ''}
+            </button>
             <button type="button" className="btn small ghost" onClick={signOut}>Sign out</button>
-          </div>
-        )}
+          </>}
+        </div>
       </header>
       {screen}
     </UserContext.Provider>
