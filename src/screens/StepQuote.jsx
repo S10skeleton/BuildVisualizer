@@ -1,4 +1,4 @@
-import { ANGLES, vehicleText } from '../../shared/pipeline'
+import { ANGLES, vehicleLabel } from '../../shared/pipeline'
 import { money } from '../lib/quote'
 import { angleState } from '../lib/renderState'
 import FitmentCheck, { buildIssues } from './FitmentCheck'
@@ -43,9 +43,10 @@ export default function StepQuote({ build, lines, totals: t, settings, share, re
           </div>
           <div className="qmeta">
             <div><strong>Quote #{quoteNo}</strong></div>
+            {build.ro && <div>RO {build.ro}</div>}
             <div>{date}</div>
             <div style={{ marginTop: 6 }}><strong>{build.customer.name || 'Customer'}</strong></div>
-            <div>{vehicleText(build.vehicle)}</div>
+            {vehicleLabel(build.vehicle) && <div>{vehicleLabel(build.vehicle)}</div>}
             {build.vehicle.vin && <div>VIN {build.vehicle.vin}</div>}
             <div>{[build.customer.phone, build.customer.email].filter(Boolean).join(' · ')}</div>
           </div>

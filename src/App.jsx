@@ -67,10 +67,10 @@ function Main({ user }) {
         <a href="#/dashboard"><img src="/logo.png" alt="3D Offroad" /></a>
         <span className="brand">BUILD VISUALIZER</span>
         <nav>
-          <a href="#/dashboard" className={tab === 'dashboard' ? 'on' : ''}>Dashboard</a>
+          <a href="#/dashboard" className={tab === 'dashboard' ? 'on' : ''}><span className="nl">Dashboard</span><span className="ns">Home</span></a>
           <a href="#/" className={tab === 'builds' ? 'on' : ''}>Builds</a>
           <a href="#/catalog" className={tab === 'catalog' ? 'on' : ''}>Catalog</a>
-          <a href="#/shop-parts" className={tab === 'shop-parts' ? 'on' : ''}>Shop Parts</a>
+          <a href="#/shop-parts" className={tab === 'shop-parts' ? 'on' : ''}><span className="nl">Shop Parts</span><span className="ns">Shop</span></a>
           <a href="#/settings" className={tab === 'settings' ? 'on' : ''}>Settings</a>
           {cloud && admin && <a href="#/staff" className={tab === 'staff' ? 'on' : ''}>Staff</a>}
         </nav>

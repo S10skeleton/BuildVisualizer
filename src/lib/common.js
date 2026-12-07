@@ -11,6 +11,16 @@ export function newBuild() {
   }
 }
 
+// The shop's own details, used on the printout until someone types others in Settings.
+const SHOP = { shopAddress: '7917 Red Granite Loop, Colorado Springs, CO 80939', shopPhone: '(719) 633-2470' }
+
+/** Saved settings on top of the defaults; blank shop details fall back to the shop's own. */
+export function withDefaults(saved = {}) {
+  const s = { ...DEFAULT_SETTINGS, ...saved }
+  for (const k of Object.keys(SHOP)) if (!String(s[k] || '').trim()) s[k] = SHOP[k]
+  return s
+}
+
 export const DEFAULT_SETTINGS = {
   provider: DEFAULT_PROVIDER, // 'auto' | 'gemini' | 'fal'
   geminiModel: DEFAULT_GEMINI_MODEL,
@@ -23,8 +33,8 @@ export const DEFAULT_SETTINGS = {
   taxRate: 0,
   taxParts: true,
   shopName: '3D Offroad',
-  shopAddress: '',
-  shopPhone: '',
+  shopAddress: SHOP.shopAddress,
+  shopPhone: SHOP.shopPhone,
   shopEmail: '',
   shopWebsite: '',
   logo: '', // data URL uploaded in Settings; blank = the built-in 3D Offroad logo

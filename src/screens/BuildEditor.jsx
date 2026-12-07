@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getBuild, getSettings, listCatalog, listShares, saveBuild, uid } from '../lib/db'
 import { latestByBuild, statusOf } from '../lib/share'
 import { lineItems, money, totals } from '../lib/quote'
-import { vehicleText } from '../../shared/pipeline'
+import { vehicleLabel } from '../../shared/pipeline'
 import { go } from '../App'
 import StepVehicle from './StepVehicle'
 import StepPhotos from './StepPhotos'
@@ -128,7 +128,7 @@ export default function BuildEditor({ id, step }) {
         <div className="grow">
           <a href="#/" className="sub">← All builds</a>
           <h1 className="h1">{build.customer.name || 'New build'}</h1>
-          <div className="sub">{vehicleText(build.vehicle)}</div>
+          <div className="sub">{vehicleLabel(build.vehicle) || 'Vehicle not entered yet'}</div>
         </div>
         <div className="build-total">
           <div className="label">Estimate</div>

@@ -74,6 +74,13 @@ export function tireDiameter(size) {
   return null
 }
 
+/** The vehicle as typed, or '' when nothing has been entered yet (for screens and the printout). */
+export function vehicleLabel(v = {}) {
+  const name = [v.year, v.make, v.model, v.trim].filter(Boolean).join(' ').trim()
+  if (!name) return ''
+  return v.color ? `${v.color} ${name}` : name
+}
+
 export function vehicleText(v = {}) {
   const name = [v.year, v.make, v.model, v.trim].filter(Boolean).join(' ').trim() || 'vehicle'
   return v.color ? `${v.color} ${name}` : name

@@ -121,7 +121,7 @@ function TemplatesAdmin({ catalog }) {
         {list.map((t) => {
           const missing = (t.items || []).filter((i) => !byId.has(i.partId)).length
           return (
-            <div key={t.id} className="part">
+            <div key={t.id} className="part tpl">
               <div className="info">
                 <div className="name">{t.name}</div>
                 <div className="meta">
