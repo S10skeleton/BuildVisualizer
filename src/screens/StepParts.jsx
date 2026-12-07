@@ -1,14 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CATEGORIES } from '../../shared/pipeline'
+import { partFits, platformLabel } from '../../shared/vehicles'
 import { money } from '../lib/quote'
-import { uid } from '../lib/db'
+import { listTemplates, saveTemplate, uid } from '../lib/db'
+import { applyTemplate, templateFromBuild, templateTotal } from '../lib/templates'
 import { Field, Qty, Thumb } from '../ui'
+import FitmentCheck, { buildIssues } from './FitmentCheck'
 
 export default function StepParts({ build, mutate, catalog, lines, totals: t, settings }) {
   const [q, setQ] = useState('')
   const [showAll, setShowAll] = useState(false)
-  const platform = build.vehicle.platform
-  const fits = (p) => showAll || platform === 'any' || p.fitment?.includes(platform) || p.fitment?.includes('any')
+  const fits = (p) => showAll || partFits(p, build.vehicle)
+  const issues = buildIssues(build, lines)
+  const flagged = new Map()
+  for (const i of issues) for (const id of i.partIds) if (!flagged.has(id) || i.level === 'error') flagged.set(id, i.level)
   const needle = q.trim().toLowerCase()
   const visible = catalog.filter((p) => p.active !== false && fits(p) &&
     (!needle || `${p.brand} ${p.name} ${p.sku}`.toLowerCase().includes(needle)))
@@ -33,6 +38,7 @@ export default function StepParts({ build, mutate, catalog, lines, totals: t, se
             <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show parts for other vehicles
           </label>
         </div>
+        <div className="sub">Showing parts for {build.vehicle.platform === 'any' ? 'any vehicle' : `a ${build.vehicle.year ? `${build.vehicle.year} ` : ''}${platformLabel(build.vehicle.platform)}`}.</div>
         {groups.length === 0 && <div className="card sub">No parts match. Add parts in Catalog, or tick "Show parts for other vehicles".</div>}
         {groups.map((g) => (
           <div key={g.cat} className="stack" style={{ gap: 6 }}>
@@ -68,7 +74,10 @@ export default function StepParts({ build, mutate, catalog, lines, totals: t, se
             <div key={l.id} className="row" style={{ alignItems: 'flex-start' }}>
               <div className="grow">
                 <div style={{ fontWeight: 600 }}>{l.qty}× {l.custom ? l.desc : `${l.brand} ${l.name}`}</div>
-                <div className="sub">{l.custom ? 'Custom line' : `#${l.sku}`}</div>
+                <div className="sub">{l.custom ? 'Custom line' : `#${l.sku}`}
+                  {flagged.get(l.id) === 'error' && <> · <span className="tag err">Won't fit</span></>}
+                  {flagged.get(l.id) === 'warn' && <> · <span className="tag warn">Check fit</span></>}
+                </div>
               </div>
               <span>{money(l.price * l.qty)}</span>
               {l.custom && <button type="button" className="btn small ghost danger" aria-label="Remove line" onClick={() => mutate((b) => ({ ...b, custom: b.custom.filter((c) => c.id !== l.id) }))}>✕</button>}
@@ -82,6 +91,8 @@ export default function StepParts({ build, mutate, catalog, lines, totals: t, se
             <strong>Total</strong><span className="grand">{money(t.total)}</span>
           </div>
         </div>
+        <FitmentCheck issues={issues} />
+        <Templates build={build} mutate={mutate} catalog={catalog} settings={settings} />
         <CustomLine onAdd={(c) => mutate((b) => ({ ...b, custom: [...(b.custom || []), c] }))} />
       </aside>
     </div>
@@ -107,6 +118,52 @@ function CustomLine({ onAdd }) {
         <Field label="Labor hrs"><input className="input" value={hrs} onChange={(e) => setHrs(e.target.value)} inputMode="decimal" /></Field>
       </div>
       <button type="button" className="btn" onClick={add} disabled={!desc.trim()}>Add line</button>
+    </div>
+  )
+}
+
+function Templates({ build, mutate, catalog, settings }) {
+  const [list, setList] = useState(null)
+  const [pick, setPick] = useState('')
+  const [name, setName] = useState('')
+  const [msg, setMsg] = useState('')
+  const load = () => listTemplates().then(setList).catch((e) => setMsg(e.message))
+  useEffect(() => { load() }, [])
+
+  const platform = build.vehicle.platform
+  const shown = (list || []).filter((t) => !t.platforms?.length || platform === 'any' || t.platforms.includes(platform) || t.platforms.includes('any'))
+  const apply = () => {
+    const t = shown.find((x) => x.id === pick)
+    if (!t) return
+    let skipped = []
+    mutate((b) => { const r = applyTemplate(b, t, catalog); skipped = r.skipped; return r.build })
+    setMsg(skipped.length ? `Added "${t.name}". ${skipped.length} part(s) in it are no longer in the catalog and were skipped.` : `Added "${t.name}". Adjust quantities or remove anything the customer doesn't want.`)
+  }
+  const save = async () => {
+    if (!name.trim() || build.items.length === 0) return
+    try {
+      await saveTemplate(templateFromBuild(build, name))
+      setName(''); setMsg(`Saved "${name.trim()}" as a template.`); load()
+    } catch (e) { setMsg(e.message) }
+  }
+
+  return (
+    <div className="card stack">
+      <strong>Templates</strong>
+      <div className="sub">Start from a saved package, or save this build's parts as one.</div>
+      <div className="row" style={{ flexWrap: 'nowrap' }}>
+        <select className="input grow" value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Template">
+          <option value="">{list === null ? 'Loading…' : shown.length ? 'Choose a template' : 'No templates for this vehicle'}</option>
+          {shown.map((t) => <option key={t.id} value={t.id}>{t.name} · {money(templateTotal(t, catalog, settings.laborRate))}</option>)}
+        </select>
+        <button type="button" className="btn" disabled={!pick} onClick={apply}>Add to build</button>
+      </div>
+      {pick && <div className="sub">{shown.find((t) => t.id === pick)?.description}</div>}
+      <div className="row" style={{ flexWrap: 'nowrap' }}>
+        <input className="input grow" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name, e.g. 35-inch daily driver" aria-label="New template name" />
+        <button type="button" className="btn" disabled={!name.trim() || build.items.length === 0} onClick={save}>Save</button>
+      </div>
+      {msg && <div className="sub">{msg}</div>}
     </div>
   )
 }

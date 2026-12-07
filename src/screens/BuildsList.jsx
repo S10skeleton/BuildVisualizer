@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { cloud, deleteBuild, getSettings, listBuilds, listCatalog, newBuild, saveBuild } from '../lib/db'
+import { cloud, deleteBuild, getSettings, listBuilds, listCatalog, listTemplates, newBuild, saveBuild } from '../lib/db'
+import { applyTemplate } from '../lib/templates'
 import { lineItems, money, totals } from '../lib/quote'
 import { vehicleText } from '../../shared/pipeline'
 import { go } from '../App'
@@ -8,6 +9,7 @@ export default function BuildsList() {
   const [builds, setBuilds] = useState(null)
   const [catalog, setCatalog] = useState([])
   const [settings, setSettings] = useState(null)
+  const [templates, setTemplates] = useState([])
 
   const [err, setErr] = useState('')
   const load = async () => {
@@ -17,11 +19,15 @@ export default function BuildsList() {
     } catch (e) {
       setErr(e.message)
     }
+    listTemplates().then(setTemplates).catch(() => {})
   }
   useEffect(() => { load() }, [])
 
-  const create = async () => {
-    const b = await saveBuild(newBuild())
+  const create = async (templateId) => {
+    let b = newBuild()
+    const t = templates.find((x) => x.id === templateId)
+    if (t) b = applyTemplate(b, t, catalog).build
+    b = await saveBuild(b)
     go(`/build/${b.id}/vehicle`)
   }
   const remove = async (b) => {
@@ -37,7 +43,15 @@ export default function BuildsList() {
           <h1 className="h1">Builds</h1>
           <div className="sub">Each build is one customer's vehicle, parts list, renders and quote.</div>
         </div>
-        <button type="button" className="btn primary" onClick={create}>+ NEW BUILD</button>
+        <div className="row">
+          {templates.length > 0 && (
+            <select className="input" style={{ width: 'auto' }} value="" aria-label="New build from a template" onChange={(e) => e.target.value && create(e.target.value)}>
+              <option value="">Start from a template…</option>
+              {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          )}
+          <button type="button" className="btn primary" onClick={() => create()}>+ NEW BUILD</button>
+        </div>
       </div>
       {!cloud && <div className="banner">Demo mode: builds and catalog changes are saved in this browser only, until the shop database is connected.</div>}
       {err && <div className="error">{err}</div>}
@@ -45,7 +59,7 @@ export default function BuildsList() {
         <div className="card stack" style={{ alignItems: 'center', padding: 40 }}>
           <div className="h2">No builds yet</div>
           <div className="sub">Start one with the customer's vehicle and three photos.</div>
-          <button type="button" className="btn primary" onClick={create}>+ NEW BUILD</button>
+          <button type="button" className="btn primary" onClick={() => create()}>+ NEW BUILD</button>
         </div>
       )}
       {builds && builds.length > 0 && (

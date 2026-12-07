@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { CATEGORIES } from '../../shared/pipeline'
-import { PLATFORMS } from '../data/seedCatalog'
-import { listCatalog, savePart, uid } from '../lib/db'
+import { PLATFORMS, fitmentText } from '../../shared/vehicles'
+import { partProblems } from '../../shared/partRules'
+import { deleteTemplate, getSettings, listCatalog, listTemplates, savePart, saveTemplate, uid } from '../lib/db'
+import { templateTotal } from '../lib/templates'
+import AddPartWizard from './AddPartWizard'
 import { fileToJpeg } from '../lib/image'
 import { money } from '../lib/quote'
 import { Field, Thumb } from '../ui'
@@ -10,6 +13,7 @@ import { canAdmin, useUser } from '../App'
 export default function Catalog() {
   const [parts, setParts] = useState([])
   const [edit, setEdit] = useState(null)
+  const [adding, setAdding] = useState(null)
   const [err, setErr] = useState('')
   const admin = canAdmin(useUser())
   const load = () => listCatalog().then(setParts).catch((e) => setErr(e.message))
@@ -48,7 +52,7 @@ export default function Catalog() {
         {admin && <div className="row">
           <label className="btn">Import<input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => importJson(e.target.files?.[0])} /></label>
           <button type="button" className="btn" onClick={exportJson}>Export</button>
-          <button type="button" className="btn primary" onClick={() => setEdit({ id: uid(), brand: '', name: '', sku: '', category: 'bumper_front', fitment: ['jl4'], price: 0, laborHrs: 0, qty: 1, specs: {}, renderHint: '', active: true })}>+ ADD PART</button>
+          <button type="button" className="btn primary" onClick={() => setAdding(uid())}>+ ADD PART</button>
         </div>}
       </div>
       {err && <div className="error">{err}</div>}
@@ -56,7 +60,7 @@ export default function Catalog() {
       <div className="banner">Sample prices are retail listings from Dec 2026 and labor hours are rough guesses. Replace them with the shop's numbers before quoting real customers.</div>
       <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
         <table className="cat">
-          <thead><tr><th></th><th>Part</th><th>Category</th><th>Part #</th><th className="num">Price</th><th className="num">Labor hrs</th><th>Photo</th><th></th></tr></thead>
+          <thead><tr><th></th><th>Part</th><th>Category</th><th>Part #</th><th className="num">Price</th><th className="num">Labor hrs</th><th>Fits</th><th>Ready?</th><th></th></tr></thead>
           <tbody>
             {parts.map((p) => (
               <tr key={p.id} className={p.active === false ? 'off' : ''}>
@@ -66,7 +70,8 @@ export default function Catalog() {
                 <td>{p.sku}</td>
                 <td className="num">{money(p.price)}</td>
                 <td className="num">{p.laborHrs}</td>
-                <td>{p.image ? <span className="tag ok">Yes</span> : <span className="tag warn">Missing</span>}</td>
+                <td className="sub">{fitmentText(p)}</td>
+                <td><Ready part={p} catalog={parts} /></td>
                 <td>{admin && <button type="button" className="btn small" onClick={() => setEdit(p)}>Edit</button>}</td>
               </tr>
             ))}
@@ -74,7 +79,65 @@ export default function Catalog() {
         </table>
       </div>
       {edit && <PartEditor part={edit} onSave={save} onClose={() => setEdit(null)} />}
+      {adding && <AddPartWizard id={adding} catalog={parts} onClose={() => setAdding(null)}
+        onSave={async (p) => { await savePart(p); setAdding(null); load() }} />}
+      <TemplatesAdmin catalog={parts} />
     </main>
+  )
+}
+
+function Ready({ part, catalog }) {
+  const missing = partProblems(part, catalog)
+  if (!missing.length) return <span className="tag ok">Ready</span>
+  return <span className="tag warn" title={`Missing: ${missing.join(', ')}`}>Missing {missing.length === 1 ? missing[0].toLowerCase() : `${missing.length} items`}</span>
+}
+
+function TemplatesAdmin({ catalog }) {
+  const [list, setList] = useState([])
+  const [rate, setRate] = useState(0)
+  const [err, setErr] = useState('')
+  const load = () => listTemplates().then(setList).catch((e) => setErr(e.message))
+  useEffect(() => { load(); getSettings().then((s) => setRate(Number(s.laborRate) || 0)).catch(() => {}) }, [])
+  const byId = new Map(catalog.map((p) => [p.id, p]))
+  const rename = async (t) => {
+    const name = window.prompt('Template name', t.name)
+    if (!name?.trim()) return
+    const description = window.prompt('Short description (optional)', t.description || '') ?? t.description
+    try { await saveTemplate({ ...t, name: name.trim(), description }); load() } catch (e) { setErr(e.message) }
+  }
+  const remove = async (t) => {
+    if (!window.confirm(`Delete the template "${t.name}"? Builds made from it keep their parts.`)) return
+    try { await deleteTemplate(t.id); load() } catch (e) { setErr(e.message) }
+  }
+  return (
+    <section className="stack" style={{ marginTop: 24 }}>
+      <div>
+        <h2 className="h2">Build templates</h2>
+        <div className="sub">Saved packages advisors can start a build from. Make one by building it on any build's Parts step and choosing Save under Templates.</div>
+      </div>
+      {err && <div className="error">{err}</div>}
+      {list.length === 0 && <div className="card sub">No templates yet.</div>}
+      <div className="list">
+        {list.map((t) => {
+          const missing = (t.items || []).filter((i) => !byId.has(i.partId)).length
+          return (
+            <div key={t.id} className="part">
+              <div className="info">
+                <div className="name">{t.name}</div>
+                <div className="meta">
+                  {(t.items || []).map((i) => { const p = byId.get(i.partId); return p ? `${i.qty}× ${p.brand} ${p.name}` : null }).filter(Boolean).join(' · ')}
+                  {missing > 0 && <> · <span className="tag warn">{missing} part(s) no longer in catalog</span></>}
+                </div>
+                {t.description && <div className="meta">{t.description}</div>}
+              </div>
+              <span className="price">{money(templateTotal(t, catalog, rate))}</span>
+              <button type="button" className="btn small" onClick={() => rename(t)}>Rename</button>
+              <button type="button" className="btn small ghost danger" onClick={() => remove(t)}>Delete</button>
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 
@@ -118,6 +181,7 @@ function PartEditor({ part, onSave, onClose }) {
         </div>
         {p.category === 'lift' && <Field label="Lift height (inches)"><input className="input" inputMode="decimal" value={p.specs?.liftIn || ''} onChange={(e) => setSpec('liftIn', Number(e.target.value) || '')} /></Field>}
         {p.category === 'tires' && <Field label="Tire size (e.g. 37x12.50R17 or 315/70R17)"><input className="input" value={p.specs?.tireSize || ''} onChange={(e) => setSpec('tireSize', e.target.value)} /></Field>}
+        {p.category === 'bumper_front' && <label className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={!!p.specs?.winchMount} onChange={(e) => setSpec('winchMount', e.target.checked)} /> Winch-ready (has a winch mount)</label>}
         {p.category === 'wheels' && (
           <div className="grid2" style={{ gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <Field label="Wheel size / offset"><input className="input" value={p.specs?.wheelSize || ''} onChange={(e) => setSpec('wheelSize', e.target.value)} /></Field>
@@ -129,10 +193,21 @@ function PartEditor({ part, onSave, onClose }) {
         </Field>
         <div className="field">
           <span>Fits</span>
-          <div className="row">{PLATFORMS.map((pl) => (
+          <div className="fitgrid">{PLATFORMS.map((pl) => (
             <label key={pl.id} className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={!!p.fitment?.includes(pl.id)} onChange={() => toggleFit(pl.id)} />{pl.id === 'any' ? 'Any vehicle' : pl.label}</label>
           ))}</div>
         </div>
+        <div className="grid2" style={{ gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <Field label="Only from model year (optional)"><input className="input" inputMode="numeric" value={p.years?.from || ''} onChange={(e) => set('years', { ...p.years, from: Number(e.target.value) || '' })} /></Field>
+          <Field label="Through model year (optional)"><input className="input" inputMode="numeric" value={p.years?.to || ''} onChange={(e) => set('years', { ...p.years, to: Number(e.target.value) || '' })} /></Field>
+        </div>
+        <div className="field">
+          <span>Can't install without (warns the advisor)</span>
+          <div className="fitgrid">{Object.entries(CATEGORIES).filter(([c]) => c !== p.category && c !== 'other').map(([c, cat]) => (
+            <label key={c} className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={!!p.needs?.includes(c)} onChange={() => set('needs', p.needs?.includes(c) ? p.needs.filter((x) => x !== c) : [...(p.needs || []), c])} />{cat.label.replace(/ \(not rendered\)/, '')}</label>
+          ))}</div>
+        </div>
+        {p.needs?.length > 0 && <Field label="Why (shown to the advisor)"><input className="input" value={p.needsNote || ''} onChange={(e) => set('needsNote', e.target.value)} /></Field>}
         <div className="field">
           <span>Product photo (clean shot on a plain background works best)</span>
           <div className="row">
@@ -142,6 +217,7 @@ function PartEditor({ part, onSave, onClose }) {
           </div>
           {imgErr && <div className="error">{imgErr}</div>}
         </div>
+        {partProblems(p).length > 0 && <div className="sub"><span className="tag warn">Not ready</span> Missing: {partProblems(p).join(', ')}</div>}
         {p.sourceUrl && <div className="sub">Price source: <a href={p.sourceUrl} target="_blank" rel="noreferrer">listing</a></div>}
         <label className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={p.active !== false} onChange={(e) => set('active', e.target.checked)} /> Available to advisors</label>
         <div className="row" style={{ justifyContent: 'flex-end' }}>

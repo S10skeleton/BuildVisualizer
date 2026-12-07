@@ -35,6 +35,7 @@ function PartEditor({ part, drawers, onClose, onSaved }) {
     if (!clean.part_number) return setError('Part # is required')
     if (!clean.name) return setError('Name is required')
     if (!clean.drawer) return setError('Pick a drawer')
+    if (isNew && !clean.image_url) return setError('Add a photo of the part so techs can recognize it in the drawer')
     setBusy(true)
     setError(null)
     try {
@@ -52,11 +53,17 @@ function PartEditor({ part, drawers, onClose, onSaved }) {
         <button type="button" className="abtn" onClick={onClose}>Cancel</button>
         <button type="button" className="abtn primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
       </>}>
+      {isNew && (
+        <div className="notice">
+          New shop parts need: a <b>photo</b> (part on a plain surface, label visible), the <b>part #</b> printed on the bin or invoice,
+          a short <b>name</b> techs will recognize, and the <b>drawer</b> it lives in.
+        </div>
+      )}
       <div className="row" style={{ gap: 14 }}>
         <PartThumb part={p} />
         <div className="stack" style={{ gap: 4 }}>
           <label className="abtn small" style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
-            {p.image_url ? 'Change photo' : 'Add photo'}
+            {p.image_url ? 'Change photo' : isNew ? 'Add photo (required)' : 'Add photo'}
             <input type="file" accept="image/*" onChange={onPhoto} className="sr-only" />
           </label>
           {p.image_url && <button type="button" className="linkbtn" style={{ textAlign: 'left' }} onClick={() => setP({ ...p, image_url: null })}>Remove photo</button>}

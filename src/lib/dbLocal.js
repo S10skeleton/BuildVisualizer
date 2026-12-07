@@ -1,15 +1,16 @@
 // Demo-mode storage: everything lives in this browser's IndexedDB.
 import { SEED_CATALOG } from '../data/seedCatalog'
+import { SEED_TEMPLATES } from '../data/seedTemplates'
 import { DEFAULT_SETTINGS } from './common'
 
 const DB_NAME = 'build-visualizer'
-const STORES = ['builds', 'catalog', 'kv']
+const STORES = ['builds', 'catalog', 'kv', 'templates']
 let dbPromise
 
 function open() {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1)
+      const req = indexedDB.open(DB_NAME, 2)
       req.onupgradeneeded = () => {
         for (const s of STORES) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s, { keyPath: s === 'kv' ? 'key' : 'id' })
       }
@@ -61,3 +62,14 @@ export async function getSettings() {
   return { ...DEFAULT_SETTINGS, ...(row?.value || {}) }
 }
 export const saveSettings = (value) => put('kv', { key: 'settings', value })
+
+export async function listTemplates() {
+  const seeded = await get('kv', 'templatesSeeded')
+  if (!seeded) {
+    for (const t of SEED_TEMPLATES) await put('templates', { ...t, createdAt: Date.now(), updatedAt: Date.now() })
+    await put('kv', { key: 'templatesSeeded', value: true })
+  }
+  return (await getAll('templates')).sort((a, b) => a.name.localeCompare(b.name))
+}
+export const saveTemplate = (t) => put('templates', { ...t, updatedAt: Date.now() })
+export const deleteTemplate = (id) => del('templates', id)

@@ -1,6 +1,7 @@
 import { ANGLES, vehicleText } from '../../shared/pipeline'
 import { money } from '../lib/quote'
 import { angleState } from '../lib/renderState'
+import FitmentCheck, { buildIssues } from './FitmentCheck'
 
 export default function StepQuote({ build, lines, totals: t, settings }) {
   const renderParts = lines.filter((l) => !l.custom)
@@ -12,8 +13,10 @@ export default function StepQuote({ build, lines, totals: t, settings }) {
   const quoteNo = build.id.slice(0, 6).toUpperCase()
   const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
+  const issues = buildIssues(build, lines).filter((i) => i.level !== 'info')
   return (
     <div className="stack">
+      {issues.length > 0 && <FitmentCheck issues={issues} compact />}
       <div className="card row spread no-print">
         <div className="stack" style={{ gap: 4 }}>
           <strong>Printable quote</strong>
@@ -38,6 +41,7 @@ export default function StepQuote({ build, lines, totals: t, settings }) {
             <div>{date}</div>
             <div style={{ marginTop: 6 }}><strong>{build.customer.name || 'Customer'}</strong></div>
             <div>{vehicleText(build.vehicle)}</div>
+            {build.vehicle.vin && <div>VIN {build.vehicle.vin}</div>}
             <div>{[build.customer.phone, build.customer.email].filter(Boolean).join(' · ')}</div>
           </div>
         </header>

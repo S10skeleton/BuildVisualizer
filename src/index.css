@@ -131,7 +131,26 @@ table.cat td.num, table.cat th.num { text-align: right; }
 .quote .qtotals .g { font: 700 20px var(--display); border-top: 2px solid #111; padding-top: 4px; }
 .quote .fine { color: #555; font-size: 9.5px; margin-top: 14px; border-top: 1px solid #ddd; padding-top: 8px; }
 
+/* Guided add-part */
+.wsteps { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.wsteps li { flex: 1; min-width: 0; }
+.wsteps button { width: 100%; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+.wsteps .n { width: 28px; height: 28px; border-radius: 14px; background: #2a2b2e; display: grid; place-items: center; font-weight: 700; color: var(--text-2); }
+.wsteps li.on .n, .wsteps li.done .n { background: var(--orange); color: #111; }
+.wsteps li.on .t { color: var(--text); font-weight: 600; }
+.wsteps .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.guide { background: var(--panel-2); border-left: 3px solid var(--orange); border-radius: 8px; padding: 10px 12px; color: var(--text-2); font-size: 14px; }
+.fitgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 14px; }
+.fitgrid label { min-height: 32px; }
+.btn.dim { opacity: 0.6; }
+
 @media (max-width: 760px) {
+  .modal.wizard { width: 100%; max-height: none; height: 100%; border-radius: 0; }
+  .modal-back:has(.wizard) { padding: 0; }
+  .wizard-nav { position: sticky; bottom: -20px; background: var(--panel); padding: 10px 0; }
+  .wizard-nav .btn, .wizard .btn.primary { min-height: 48px; }
+  .wsteps .t { display: none; }
+  .wsteps li.on .t { display: block; }
   .render-row { grid-template-columns: 1fr; }
   .page { padding: 14px; }
   .topnav { padding: 8px 12px; gap: 10px; }
