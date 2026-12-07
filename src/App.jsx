@@ -2,6 +2,7 @@ import { Suspense, createContext, lazy, useContext, useEffect, useState } from '
 import BuildsList from './screens/BuildsList'
 import BuildEditor from './screens/BuildEditor'
 import Catalog from './screens/Catalog'
+import Dashboard from './screens/Dashboard'
 import Settings from './screens/Settings'
 import Staff from './screens/Staff'
 import { AuthGate } from './screens/Auth'
@@ -17,6 +18,9 @@ export const useUser = () => useContext(UserContext)
 export const canAdmin = (user) => !cloud || user?.role === 'admin'
 // Techs only get the Parts Picker; advisors and admins get builds too.
 export const canBuild = (user) => !cloud || user?.role === 'advisor' || user?.role === 'admin'
+
+// Opening the site with no page picked lands on the dashboard.
+if (!window.location.hash) window.history.replaceState(null, '', '#/dashboard')
 
 function useHash() {
   const [hash, setHash] = useState(() => window.location.hash.slice(1) || '/')
@@ -50,6 +54,7 @@ function Main({ user }) {
   if (section === 'picker') screen = <Suspense fallback={null}><PickerApp user={user} inApp /></Suspense>
   else if (section === 'shop-parts') screen = <Suspense fallback={null}><ShopParts page={parts[1]} admin={admin} /></Suspense>
   else if (section === 'build' && parts[1]) screen = <BuildEditor key={parts[1]} id={parts[1]} step={parts[2] || 'vehicle'} />
+  else if (section === 'dashboard') screen = <Dashboard />
   else if (section === 'catalog') screen = <Catalog />
   else if (section === 'settings') screen = <Settings />
   else if (section === 'staff' && cloud && admin) screen = <Staff />
@@ -59,9 +64,10 @@ function Main({ user }) {
   return (
     <UserContext.Provider value={user}>
       <header className="topnav">
-        <a href="#/"><img src="/logo.png" alt="3D Offroad" /></a>
+        <a href="#/dashboard"><img src="/logo.png" alt="3D Offroad" /></a>
         <span className="brand">BUILD VISUALIZER</span>
         <nav>
+          <a href="#/dashboard" className={tab === 'dashboard' ? 'on' : ''}>Dashboard</a>
           <a href="#/" className={tab === 'builds' ? 'on' : ''}>Builds</a>
           <a href="#/catalog" className={tab === 'catalog' ? 'on' : ''}>Catalog</a>
           <a href="#/shop-parts" className={tab === 'shop-parts' ? 'on' : ''}>Shop Parts</a>

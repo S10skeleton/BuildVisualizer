@@ -182,3 +182,50 @@ export async function claimInvite() {
   clearMe()
   return data
 }
+
+// Customer share links ----------------------------------------------------------------
+// The customer has no login, so the snapshot carries its own signed photo links, good for as
+// long as the share link lasts. They are only reachable through the link's token.
+const SHARE_COLS = 'id, token, build_id, status, fingerprint, created_at, expires_at, revoked_at, first_viewed_at, last_viewed_at, view_count, responded_at, responder_name, responder_note'
+
+async function signForShare(value, seconds) {
+  const stored = await canonicalize(value)
+  const refs = [...collectStrings(stored, (s) => s.startsWith('sb:'))]
+  const urls = new Map()
+  for (let i = 0; i < refs.length; i += 100) {
+    const chunk = refs.slice(i, i + 100)
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(chunk.map((r) => r.slice(3)), seconds)
+    fail(error, 'Could not prepare the photos for the customer')
+    data.forEach((d, j) => { if (d.signedUrl) urls.set(chunk[j], d.signedUrl) })
+  }
+  return mapStrings(stored, async (s) => (s.startsWith('sb:') ? urls.get(s) || '' : s))
+}
+
+export async function listShares({ buildId, since } = {}) {
+  let q = supabase.from('bv_shares').select(SHARE_COLS).order('created_at', { ascending: false }).limit(500)
+  if (buildId) q = q.eq('build_id', buildId)
+  if (since) q = q.gte('created_at', since)
+  const { data, error } = await q
+  fail(error, 'Could not load customer links')
+  return data
+}
+export async function createShare(buildId, snapshot, fingerprint, days) {
+  const signed = await signForShare(snapshot, (days + 1) * 86400)
+  const { data, error } = await supabase.rpc('bv_share_create', { p_build_id: buildId, p_snapshot: signed, p_fingerprint: fingerprint, p_days: days })
+  fail(error, 'Could not make the customer link')
+  return data
+}
+export async function revokeShare(id) {
+  const { error } = await supabase.rpc('bv_share_revoke', { p_id: id })
+  fail(error, 'Could not turn off the link')
+}
+
+// Tech hardware lists, by RO or by date --------------------------------------------------
+export async function listPickLists({ ro, since } = {}) {
+  let q = supabase.from('bv_pick_lists').select('id, ro_number, tech_name, note, lines, status, created_at').order('created_at', { ascending: false }).limit(500)
+  if (ro) q = q.ilike('ro_number', ro)  // RO numbers are letters, digits and dashes only: no wildcards
+  if (since) q = q.gte('created_at', since)
+  const { data, error } = await q
+  fail(error, 'Could not load hardware lists')
+  return data
+}

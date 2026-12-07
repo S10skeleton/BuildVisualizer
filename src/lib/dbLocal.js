@@ -73,3 +73,8 @@ export async function listTemplates() {
 }
 export const saveTemplate = (t) => put('templates', { ...t, updatedAt: Date.now() })
 export const deleteTemplate = (id) => del('templates', id)
+// Customer links and tech hardware lists live only in the shop database.
+export async function listShares() { return [] }
+export async function createShare() { throw new Error('Customer links need the shop database; this is demo mode.') }
+export async function revokeShare() {}
+export async function listPickLists() { return [] }
