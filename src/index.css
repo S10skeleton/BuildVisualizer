@@ -131,11 +131,56 @@ table.cat td.num, table.cat th.num { text-align: right; }
 .quote .qtotals .g { font: 700 20px var(--display); border-top: 2px solid #111; padding-top: 4px; }
 .quote .fine { color: #555; font-size: 9.5px; margin-top: 14px; border-top: 1px solid #ddd; padding-top: 8px; }
 
+/* Builder layout pieces */
+.parts-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 14px; align-items: start; }
+.parts-aside { position: sticky; top: 80px; }
+.steps .short { display: none; }
+.build-total { text-align: right; }
+.next-bar { justify-content: flex-end; }
+.photo-actions .btn { cursor: pointer; }
+.photo-actions .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+.quote-scroll { overflow-x: auto; }
+
 @media (max-width: 760px) {
+  body { font-size: 16px; }
   .render-row { grid-template-columns: 1fr; }
-  .page { padding: 14px; }
-  .topnav { padding: 8px 12px; gap: 10px; }
+  .page { padding: 12px 12px calc(96px + env(safe-area-inset-bottom)); gap: 14px; }
+  .h1 { font-size: 28px; }
+  .topnav { padding: 6px 10px; gap: 6px 10px; flex-wrap: wrap; }
+  .topnav img { height: 34px; }
   .topnav .brand { display: none; }
+  .topnav nav { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
+  .topnav nav a { padding: 10px 14px; white-space: nowrap; }
+  .topnav > .row { margin-left: auto; }
+  .topnav > .row .sub { display: none; }
+
+  /* Bigger targets; 16px text stops iPhones zooming into fields. */
+  .btn { min-height: 50px; font-size: 16px; }
+  .btn.small { min-height: 40px; font-size: 14px; }
+  .input, select.input { height: 50px; font-size: 16px; }
+  textarea.input { font-size: 16px; }
+  .qty button { width: 46px; height: 46px; font-size: 22px; }
+
+  .build-head { flex-wrap: nowrap; align-items: flex-start; }
+  .build-total .price { font-size: 22px !important; }
+  .steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  .steps button { flex: none; padding: 10px 14px; }
+  .steps .long { display: none; }
+  .steps .short { display: inline; }
+  .next-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(10,10,11,0.94); border-top: 1px solid var(--line); }
+  .next-bar .btn { width: 100%; min-height: 58px; }
+
+  .grid3, .grid2 { grid-template-columns: 1fr; }
+  .parts-layout { grid-template-columns: 1fr; }
+  .parts-aside { position: static; }
+  .part-pick { flex-wrap: wrap; padding: 12px; }
+  .part-pick .info { flex-basis: calc(100% - 70px); }
+  .part-pick .qty, .part-pick .add-btn { margin-left: auto; }
+  .add-btn { min-width: 110px; }
+  .list .part { min-height: 64px; }
+  .photo-slot { aspect-ratio: 16 / 10; }
+  .modal-back { padding: 0; align-items: end; }
+  .modal { border-radius: 16px 16px 0 0; max-height: 96vh; }
 }
 @media print {
   @page { size: letter; margin: 0; }
@@ -147,3 +192,19 @@ table.cat td.num, table.cat th.num { text-align: right; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 760px) {
+  .build-row { flex-wrap: wrap; }
+  .build-row .info { flex-basis: calc(100% - 110px); }
+  .build-row .price { margin-left: auto; }
+  .new-build { width: 100%; min-height: 58px; }
+}
+
+/* Quote branding */
+.quote .qhead img.plain { background: none; padding: 0; }
+.quote .qhead img { max-width: 2.4in; object-fit: contain; }
+.quote .terms { margin-top: 14px; font-size: 9.5px; color: #333; white-space: pre-wrap; }
+.quote .terms h3 { font: 700 13px var(--display); letter-spacing: 1px; margin: 0 0 4px; color: #111; }
+.quote .sign { display: grid; grid-template-columns: 2fr 1fr; gap: 0.4in; margin-top: 0.35in; break-inside: avoid; }
+.quote .sign div { border-top: 1px solid #111; padding-top: 3px; font-size: 10px; color: #444; }
+.quote .qfoot { margin-top: 12px; text-align: center; font-size: 10px; color: #444; }
+@media (max-width: 760px) { .parts-search .input { flex-basis: 100%; } }

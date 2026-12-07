@@ -14,7 +14,7 @@ function searchParts(parts, q) {
     .slice(0, 30)
 }
 
-export default function Picker({ catalog, partsById, ro, tech, lines, recents, qtyOf, setQty, addPart, onDrawer, onVoice, onReview, onExit }) {
+export default function Picker({ catalog, partsById, ro, tech, lines, recents, qtyOf, setQty, onDrawer, onVoice, onReview, onExit }) {
   const [q, setQ] = useState('')
   const results = useMemo(() => searchParts(catalog.parts, q), [catalog.parts, q])
   const counts = useMemo(() => {
@@ -22,7 +22,9 @@ export default function Picker({ catalog, partsById, ro, tech, lines, recents, q
     for (const p of catalog.parts) if (p.active) c[p.drawer] = (c[p.drawer] || 0) + 1
     return c
   }, [catalog.parts])
-  const recentParts = recents.map((pn) => partsById[pn]).filter((p) => p?.active)
+  // Order is fixed while this screen is open, so a row never slides out from under a gloved thumb.
+  const [recentOrder] = useState(recents)
+  const recentParts = recentOrder.map((pn) => partsById[pn]).filter((p) => p?.active)
 
   return (
     <main className="screen">
@@ -60,14 +62,14 @@ export default function Picker({ catalog, partsById, ro, tech, lines, recents, q
         <>
           {recentParts.length > 0 && (
             <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div className="label">Recent · tap to add one</div>
-              <div className="chips">
-                {recentParts.map((p) => (
-                  <button key={p.part_number} type="button" className="chip" onClick={() => addPart(p.part_number, 1)}>
+              <div className="label">Recent parts</div>
+              <div className="list">
+                {recentParts.slice(0, 6).map((p) => (
+                  <div key={p.part_number} className="part-row recent-row">
                     <span className="dot" style={{ background: swatch(p.color) }} />
-                    {p.name}
-                    {qtyOf(p.part_number) > 0 && <strong style={{ color: 'var(--orange)' }}>×{qtyOf(p.part_number)}</strong>}
-                  </button>
+                    <div className="info"><div className="name">{p.name}</div><div className="pn">{p.part_number} · {p.drawer}</div></div>
+                    <Stepper qty={qtyOf(p.part_number)} unit={p.unit} label={p.name} onChange={(n) => setQty(p.part_number, n)} />
+                  </div>
                 ))}
               </div>
             </section>
