@@ -146,7 +146,9 @@ export async function me() {
   if (meCache?.user_id === session.user.id) return meCache
   const { data } = await supabase.from('bv_staff').select('*').eq('user_id', session.user.id).maybeSingle()
   const metaName = (session.user.user_metadata?.name || '').trim()
-  meCache = data ? { ...data, name: (data.name || '').trim() || metaName } : { user_id: session.user.id, email: session.user.email, name: metaName, role: null }
+  // The name someone set for themselves wins: the staff list only takes it where the database lets
+  // them write it (admins), so for everyone else it can lag behind.
+  meCache = data ? { ...data, name: metaName || (data.name || '').trim() } : { user_id: session.user.id, email: session.user.email, name: metaName, role: null }
   return meCache
 }
 /** The name shown for someone: their name, else the part of their email before the @. */

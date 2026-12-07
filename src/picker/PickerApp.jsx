@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './picker.css'
 import { cachedCatalog, loadCatalog } from './lib/api'
 import { load, save } from './lib/store'
@@ -32,6 +32,13 @@ export default function PickerApp({ user, onSignOut, inApp = false }) {
   }, [])
 
   useEffect(() => save('tech', tech), [tech])
+  // Renamed yourself while signed in: if the picker had your old name (or email) picked, follow the new one.
+  const prevMe = useRef(me)
+  useEffect(() => {
+    const old = prevMe.current
+    prevMe.current = me
+    if (me && old !== me) setTech((t) => (!t || t === old || t === emailName ? me : t))
+  }, [me, emailName])
   useEffect(() => save('draft', draft), [draft])
   useEffect(() => save('recents', recents), [recents])
 
